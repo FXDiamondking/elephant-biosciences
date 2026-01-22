@@ -1,14 +1,34 @@
-'use client'
+"use client";
 
-import { forwardRef } from 'react'
-import { motion } from 'framer-motion'
-import { ArrowRight, FileText } from 'lucide-react'
-import { PRODUCT_INFO, COA_DATA, THIRD_PARTY_DATA } from '@/lib/constants'
-import Card from '@/components/ui/Card'
-import Badge from '@/components/ui/Badge'
-import Button from '@/components/ui/Button'
-import ExpandableSection from '@/components/ui/ExpandableSection'
-import MoleculeViewer from '@/components/molecules/MoleculeViewer'
+import { forwardRef } from "react";
+import { motion } from "framer-motion";
+import { ArrowRight, FileText } from "lucide-react";
+import Button from "../ui/Button";
+import Card from "../ui/Card";
+import Badge from "../ui/Badge";
+import MoleculeViewer from "../molecules/MoleculeViewer";
+import ExpandableSection from "../ui/ExpandableSection";
+
+// --- MOCK DATA: Replace with actual imports or data ---
+const PRODUCT_INFO = {
+  name: "AdipoClear",
+  formula: "C57H98N16O14",
+  molecularWeight: "1234.56",
+  code: "AC-001",
+  price: "299",
+  quantity: "1mg",
+};
+
+const COA_DATA = {
+  title: "Certificate of Analysis",
+  content: "Purity: >98%, HPLC, MS verified.",
+};
+
+const THIRD_PARTY_DATA = {
+  title: "3rd Party Verification",
+  content: "Tested by BioLab Inc. Lot #2026-01.",
+};
+// ------------------------------------------------------
 
 const HeroSection = forwardRef<HTMLElement>((_, ref) => {
   return (
@@ -32,24 +52,37 @@ const HeroSection = forwardRef<HTMLElement>((_, ref) => {
               {PRODUCT_INFO.name}
             </h1>
             <p className="font-mono text-sm text-text-muted tracking-wider mt-2">
-              {PRODUCT_INFO.formula} · MW: {PRODUCT_INFO.molecularWeight} · {PRODUCT_INFO.code}
+              {PRODUCT_INFO.formula} · MW: {PRODUCT_INFO.molecularWeight} ·{" "}
+              {PRODUCT_INFO.code}
             </p>
           </div>
 
           <p className="text-base md:text-lg text-text-secondary leading-relaxed max-w-lg">
-            A revolutionary <strong className="text-white font-semibold">synthetic peptidomimetic</strong> designed to target and ablate blood vessels feeding white adipose tissue. Engineered for{' '}
-            <strong className="text-white font-semibold">precision metabolic research</strong>.
+            A revolutionary{" "}
+            <strong className="text-white font-semibold">
+              synthetic peptidomimetic
+            </strong>{" "}
+            designed to target and ablate blood vessels feeding white adipose
+            tissue. Engineered for{" "}
+            <strong className="text-white font-semibold">
+              precision metabolic research
+            </strong>
+            .
           </p>
 
           <div className="flex items-end gap-6 py-8 border-y border-border">
             <div className="text-5xl md:text-6xl font-black tracking-tight">
-              <span className="text-2xl md:text-3xl text-accent-red font-bold">$</span>
+              <span className="text-2xl md:text-3xl text-accent-red font-bold">
+                $
+              </span>
               <span className="bg-gradient-to-b from-white to-gray-300 bg-clip-text text-transparent">
                 {PRODUCT_INFO.price}
               </span>
             </div>
             <div className="pb-2">
-              <p className="text-text-muted text-sm">per {PRODUCT_INFO.quantity} vial</p>
+              <p className="text-text-muted text-sm">
+                per {PRODUCT_INFO.quantity} vial
+              </p>
               <p className="text-green-500 text-xs flex items-center gap-2 mt-1">
                 <span className="w-1.5 h-1.5 bg-green-500 rounded-full" />
                 In Stock — Ships 24h
@@ -94,9 +127,9 @@ const HeroSection = forwardRef<HTMLElement>((_, ref) => {
         </motion.div>
       </div>
     </section>
-  )
-})
+  );
+});
 
-HeroSection.displayName = 'HeroSection'
+HeroSection.displayName = "HeroSection";
 
-export default HeroSection
+export default HeroSection;

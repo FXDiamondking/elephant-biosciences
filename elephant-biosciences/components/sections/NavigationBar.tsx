@@ -1,0 +1,96 @@
+// src/components/sections/NavigationBar.tsx
+"use client";
+
+interface NavigationBarProps {
+  scrollY: number;
+  isImagesLoaded: boolean;
+}
+
+export default function NavigationBar({
+  scrollY,
+  isImagesLoaded,
+}: NavigationBarProps) {
+  return (
+    <nav
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        zIndex: 100,
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        padding: "20px 40px",
+        background: scrollY > 100 ? "rgba(0,0,0,0.85)" : "transparent",
+        backdropFilter: scrollY > 100 ? "blur(20px)" : "none",
+        transition: "all 0.4s ease",
+        opacity: isImagesLoaded ? 1 : 0,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        <div
+          style={{
+            width: "44px",
+            height: "44px",
+            background: "linear-gradient(135deg, #ff2d55, #ff6b2c)",
+            borderRadius: "12px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            boxShadow: "0 4px 20px rgba(255,45,85,0.3)",
+          }}
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#fff"
+            strokeWidth="2.5"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 6v6l4 2" />
+          </svg>
+        </div>
+        <span style={{ fontWeight: 800, fontSize: "18px", color: "#fff" }}>
+          RED ELEPHANT
+        </span>
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: "32px" }}>
+        {["Products", "Research", "Documentation"].map((item) => (
+          <a
+            key={item}
+            href="#"
+            style={{
+              color: "#888",
+              fontSize: "14px",
+              fontWeight: 500,
+              textDecoration: "none",
+              transition: "color 0.3s",
+            }}
+          >
+            {item}
+          </a>
+        ))}
+        <button
+          style={{
+            padding: "12px 24px",
+            background: "linear-gradient(135deg, #ff2d55, #ff6b2c)",
+            border: "none",
+            borderRadius: "100px",
+            color: "#fff",
+            fontSize: "14px",
+            fontWeight: 600,
+            cursor: "pointer",
+            boxShadow: "0 4px 20px rgba(255,45,85,0.3)",
+            transition: "transform 0.3s, box-shadow 0.3s",
+          }}
+        >
+          Get Started
+        </button>
+      </div>
+    </nav>
+  );
+}
