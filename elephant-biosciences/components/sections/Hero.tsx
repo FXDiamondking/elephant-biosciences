@@ -5,6 +5,15 @@ import { motion } from "framer-motion";
 export default function Hero() {
   return (
     <section className="relative h-screen w-full overflow-hidden">
+      {/* Video Background */}
+      <video
+        className="absolute inset-0 w-full h-full object-cover z-0"
+        src="/videos/movement.mp4"
+        autoPlay
+        loop
+        muted
+        playsInline
+      />
       {/* Content */}
       <motion.div
         initial={{ opacity: 0 }}

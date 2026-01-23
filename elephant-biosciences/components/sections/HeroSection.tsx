@@ -1,134 +1,175 @@
 "use client";
 
-import { forwardRef } from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, FileText } from "lucide-react";
-import Button from "../ui/Button";
-import Card from "../ui/Card";
-import Badge from "../ui/Badge";
-import MoleculeViewer from "../molecules/MoleculeViewer";
-import ExpandableSection from "../ui/ExpandableSection";
+import {
+  motion,
+  MotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import { forwardRef, useRef } from "react";
 
-// --- MOCK DATA: Replace with actual imports or data ---
-const PRODUCT_INFO = {
-  name: "AdipoClear",
-  formula: "C57H98N16O14",
-  molecularWeight: "1234.56",
-  code: "AC-001",
-  price: "299",
-  quantity: "1mg",
-};
+interface HeroSectionProps {
+  canvasRef: React.RefObject<HTMLCanvasElement>;
+  isImagesLoaded: boolean;
+  currentFrame: number;
+  onProgressChange: (progress: MotionValue<number>) => void;
+}
 
-const COA_DATA = {
-  title: "Certificate of Analysis",
-  content: "Purity: >98%, HPLC, MS verified.",
-};
+const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
+  ({ canvasRef, isImagesLoaded, currentFrame, onProgressChange }, ref) => {
+    const sectionRef = useRef<HTMLElement>(null);
 
-const THIRD_PARTY_DATA = {
-  title: "3rd Party Verification",
-  content: "Tested by BioLab Inc. Lot #2026-01.",
-};
-// ------------------------------------------------------
+    // Scroll tracking for zoom animation
+    const { scrollYProgress } = useScroll({
+      target: sectionRef,
+      offset: ["start start", "end end"],
+    });
 
-const HeroSection = forwardRef<HTMLElement>((_, ref) => {
-  return (
-    <section ref={ref} className="min-h-screen flex items-center px-6 md:px-16">
-      <div className="w-full max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-24 items-center py-32">
-        <motion.div
-          initial={{ opacity: 0, y: 60 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col gap-8"
+    const smoothProgress = useSpring(scrollYProgress, {
+      stiffness: 100,
+      damping: 30,
+      restDelta: 0.001,
+    });
+
+    // Pass progress to parent for frame updates
+    onProgressChange(smoothProgress);
+
+    // Fade out text and UI as zoom progresses
+    const textOpacity = useTransform(smoothProgress, [0, 0.3], [1, 0]);
+    const textY = useTransform(smoothProgress, [0, 0.3], [0, -50]);
+
+    return (
+      <section
+        ref={sectionRef}
+        className="relative"
+        style={{
+          height: "400vh",
+          background: "url('/images/base.jpg') center center / cover no-repeat",
+        }}
+      >
+        <div
+          className="sticky top-0 h-screen flex items-center justify-center overflow-hidden"
+          style={{
+            background:
+              "url('/images/base.jpg') center center / cover no-repeat",
+          }}
         >
-          <Badge>
-            <span className="relative w-2 h-2 bg-accent-orange rounded-full">
-              <span className="absolute inset-0 bg-accent-orange rounded-full animate-ping-slow" />
-            </span>
-            Research Grade Peptide
-          </Badge>
-
-          <div>
-            <h1 className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black leading-[0.95] tracking-tighter bg-gradient-to-br from-white via-white to-accent-orange bg-clip-text text-transparent">
-              {PRODUCT_INFO.name}
+          {/* Canvas background only, eyepiece frame removed */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div
+              className="relative"
+              style={{
+                width: "70vw",
+                maxWidth: "800px",
+                aspectRatio: "1",
+              }}
+            >
+              <canvas
+                ref={canvasRef}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  opacity: isImagesLoaded ? 1 : 0,
+                  transition: "opacity 0.5s",
+                }}
+              />
+            </div>
+          </div>
+          {/* Left Content - "We are precision" */}
+          <motion.div
+            className="absolute left-8 md:left-20 top-1/4 -translate-y-1/2 max-w-md z-10"
+            style={{ opacity: textOpacity, y: textY }}
+          >
+            <h1 className="font-bold mb-8">
+              <div className="text-5xl md:text-7xl leading-tight text-gray-900 drop-shadow-lg">
+                We are
+              </div>
+              <div className="text-5xl md:text-7xl leading-tight bg-gradient-to-r from-orange-700 to-blue-700 bg-clip-text text-transparent drop-shadow-lg">
+                precision
+              </div>
             </h1>
-            <p className="font-mono text-sm text-text-muted tracking-wider mt-2">
-              {PRODUCT_INFO.formula} · MW: {PRODUCT_INFO.molecularWeight} ·{" "}
-              {PRODUCT_INFO.code}
-            </p>
-          </div>
 
-          <p className="text-base md:text-lg text-text-secondary leading-relaxed max-w-lg">
-            A revolutionary{" "}
-            <strong className="text-white font-semibold">
-              synthetic peptidomimetic
-            </strong>{" "}
-            designed to target and ablate blood vessels feeding white adipose
-            tissue. Engineered for{" "}
-            <strong className="text-white font-semibold">
-              precision metabolic research
-            </strong>
-            .
-          </p>
+            <div className="space-y-6">
+              <h2 className="text-xl md:text-2xl font-light text-gray-900 drop-shadow-lg">
+                Your
+                <br />
+                gateway to
+                <br />
+                discovery
+              </h2>
 
-          <div className="flex items-end gap-6 py-8 border-y border-border">
-            <div className="text-5xl md:text-6xl font-black tracking-tight">
-              <span className="text-2xl md:text-3xl text-accent-red font-bold">
-                $
-              </span>
-              <span className="bg-gradient-to-b from-white to-gray-300 bg-clip-text text-transparent">
-                {PRODUCT_INFO.price}
-              </span>
-            </div>
-            <div className="pb-2">
-              <p className="text-text-muted text-sm">
-                per {PRODUCT_INFO.quantity} vial
-              </p>
-              <p className="text-green-500 text-xs flex items-center gap-2 mt-1">
-                <span className="w-1.5 h-1.5 bg-green-500 rounded-full" />
-                In Stock — Ships 24h
+              <div className="w-12 h-0.5 bg-gradient-to-r from-blue-700 to-orange-700"></div>
+
+              <p className="text-gray-800 text-sm md:text-base leading-relaxed opacity-95 drop-shadow-lg">
+                Every compound is engineered with unparalleled
+                <br />
+                accuracy and research integrity — so you can focus on
+                <br />
+                breakthrough discoveries, while we ensure
+                <br />
+                molecular perfection.
               </p>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="flex flex-wrap gap-4 mt-2">
-            <Button variant="primary" className="interactive">
-              <span>Place Order</span>
-              <ArrowRight className="w-5 h-5" />
-            </Button>
-            <Button variant="secondary" className="interactive">
-              <FileText className="w-5 h-5" />
-              View COA
-            </Button>
-          </div>
-        </motion.div>
+          {/* Right Content - "We are innovation" */}
+          <motion.div
+            className="absolute right-8 md:right-20 top-1/2 -translate-y-1/2 max-w-md z-10 text-right"
+            style={{ opacity: textOpacity, y: textY }}
+          >
+            <h1 className="font-bold">
+              <div className="text-5xl md:text-7xl leading-tight text-gray-900 drop-shadow-lg">
+                We are
+              </div>
+              <div className="text-5xl md:text-7xl leading-tight bg-gradient-to-l from-blue-700 to-orange-700 bg-clip-text text-transparent drop-shadow-lg">
+                innovation
+              </div>
+            </h1>
+          </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 60, x: 40 }}
-          animate={{ opacity: 1, y: 0, x: 0 }}
-          transition={{ duration: 1.2, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <Card>
-            <div className="flex justify-between items-center mb-6">
-              <span className="text-xs font-bold uppercase tracking-widest text-text-secondary">
-                Molecular Structure
-              </span>
-              <span className="font-mono text-xs bg-green-500/10 text-green-500 px-4 py-1.5 rounded-full border border-green-500/30 flex items-center gap-2">
-                <span>✓</span> Verified
-              </span>
+          {/* Bottom CTA */}
+          <motion.div
+            className="absolute bottom-20 left-1/2 -translate-x-1/2 flex items-center gap-4 z-10"
+            style={{ opacity: textOpacity }}
+          >
+            <button className="glass bg-white/80 backdrop-blur-md border border-gray-300 text-blue-900 px-8 py-3 rounded-full font-semibold hover:bg-white transition-all hover:scale-105 shadow-lg">
+              Explore Products
+            </button>
+            <button className="glass bg-blue-700/20 backdrop-blur-md border border-blue-700/40 text-blue-700 p-3 rounded-full hover:bg-blue-700/30 transition-all hover:scale-105 shadow-lg">
+              <svg
+                className="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M14 5l7 7m0 0l-7 7m7-7H3"
+                />
+              </svg>
+            </button>
+          </motion.div>
+
+          {/* Scroll Indicator */}
+          <motion.div
+            className="absolute bottom-20 right-8 flex items-center gap-32 text-blue-900 text-sm drop-shadow-lg"
+            style={{ opacity: textOpacity }}
+          >
+            <div className="flex items-center gap-2">
+              <span className="tracking-widest">SCROLL DOWN</span>
+              <div className="w-px h-12 bg-blue-700/50"></div>
             </div>
-
-            <MoleculeViewer />
-
-            <div className="mt-6 space-y-0">
-              <ExpandableSection data={COA_DATA} />
-              <ExpandableSection data={THIRD_PARTY_DATA} />
-            </div>
-          </Card>
-        </motion.div>
-      </div>
-    </section>
-  );
-});
+            <span className="tracking-wider">TO BEGIN EXPLORATION</span>
+          </motion.div>
+        </div>
+      </section>
+    );
+  }
+);
 
 HeroSection.displayName = "HeroSection";
 

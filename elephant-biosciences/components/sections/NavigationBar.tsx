@@ -7,11 +7,13 @@ import { useRouter } from "next/navigation";
 interface NavigationBarProps {
   scrollY: number;
   isImagesLoaded: boolean;
+  transparent?: boolean;
 }
 
 export default function NavigationBar({
   scrollY,
   isImagesLoaded,
+  transparent = false,
 }: NavigationBarProps) {
   const router = useRouter();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -25,6 +27,15 @@ export default function NavigationBar({
     })),
   ];
 
+  // Determine navbar background and font color based on scroll
+  const navBg = scrollY > 100 ? "transparent" : "transparent";
+  const navShadow = scrollY > 100 ? "none" : "none";
+  const fontColor = "#111";
+  const logoBg = "linear-gradient(135deg, #ff2d55, #ff6b2c)";
+  const logoStroke = "#fff";
+  const getStartedBg = "linear-gradient(135deg, #ff2d55, #ff6b2c)";
+  const getStartedColor = "#fff";
+
   return (
     <nav
       style={{
@@ -37,8 +48,9 @@ export default function NavigationBar({
         justifyContent: "space-between",
         alignItems: "center",
         padding: "20px 40px",
-        background: scrollY > 100 ? "rgba(0,0,0,0.85)" : "transparent",
-        backdropFilter: scrollY > 100 ? "blur(20px)" : "none",
+        background: transparent ? "transparent" : navBg,
+        boxShadow: navShadow,
+        backdropFilter: "none",
         transition: "all 0.4s ease",
         opacity: isImagesLoaded ? 1 : 0,
       }}
@@ -48,12 +60,12 @@ export default function NavigationBar({
           style={{
             width: "44px",
             height: "44px",
-            background: "linear-gradient(135deg, #ff2d55, #ff6b2c)",
+            background: logoBg,
             borderRadius: "12px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            boxShadow: "0 4px 20px rgba(255,45,85,0.3)",
+            boxShadow: "0 4px 20px rgba(25, 118, 210, 0.15)",
           }}
         >
           <svg
@@ -61,14 +73,21 @@ export default function NavigationBar({
             height="24"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#fff"
+            stroke={logoStroke}
             strokeWidth="2.5"
           >
             <circle cx="12" cy="12" r="10" />
             <path d="M12 6v6l4 2" />
           </svg>
         </div>
-        <span style={{ fontWeight: 800, fontSize: "18px", color: "#fff" }}>
+        <span
+          style={{
+            fontWeight: 800,
+            fontSize: "18px",
+            color: fontColor,
+            letterSpacing: 1,
+          }}
+        >
           RED ELEPHANT
         </span>
       </div>
@@ -93,13 +112,18 @@ export default function NavigationBar({
           >
             <span
               style={{
-                color: "#888",
-                fontSize: "14px",
-                fontWeight: 500,
+                color: fontColor,
+                fontSize: "15px",
+                fontWeight: 600,
                 textDecoration: "none",
                 transition: "color 0.3s",
                 position: "relative",
                 paddingBottom: "4px",
+                letterSpacing: 0.5,
+                textShadow:
+                  scrollY > 100
+                    ? "0 2px 8px rgba(255,255,255,0.08)"
+                    : "0 2px 8px rgba(0,0,0,0.12)",
               }}
             >
               {item.label}
@@ -109,7 +133,10 @@ export default function NavigationBar({
                 display: "block",
                 height: "3px",
                 width: hoveredIndex === idx ? "100%" : "0%",
-                background: "linear-gradient(90deg, #ff2d55, #ff6b2c, #ffb800)",
+                background:
+                  scrollY > 100
+                    ? "linear-gradient(90deg, #1976d2, #ffb800)"
+                    : "linear-gradient(90deg, #ff2d55, #ff6b2c, #ffb800)",
                 borderRadius: "2px",
                 transition: "width 0.3s cubic-bezier(.4,0,.2,1)",
                 marginTop: "2px",
@@ -120,15 +147,19 @@ export default function NavigationBar({
         <button
           style={{
             padding: "12px 24px",
-            background: "linear-gradient(135deg, #ff2d55, #ff6b2c)",
+            background: getStartedBg,
             border: "none",
             borderRadius: "100px",
-            color: "#fff",
-            fontSize: "14px",
-            fontWeight: 600,
+            color: getStartedColor,
+            fontSize: "15px",
+            fontWeight: 700,
             cursor: "pointer",
-            boxShadow: "0 4px 20px rgba(255,45,85,0.3)",
+            boxShadow:
+              scrollY > 100
+                ? "0 4px 20px rgba(25, 118, 210, 0.15)"
+                : "0 4px 20px rgba(255,45,85,0.15)",
             transition: "transform 0.3s, box-shadow 0.3s",
+            letterSpacing: 0.5,
           }}
         >
           Get Started
