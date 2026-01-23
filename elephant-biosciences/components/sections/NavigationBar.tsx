@@ -1,5 +1,8 @@
-// src/components/sections/NavigationBar.tsx
 "use client";
+
+import { NAV_LINKS } from "lib/constants";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 interface NavigationBarProps {
   scrollY: number;
@@ -10,6 +13,18 @@ export default function NavigationBar({
   scrollY,
   isImagesLoaded,
 }: NavigationBarProps) {
+  const router = useRouter();
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  // Only declare navItems once
+  const navItems = [
+    { label: "Products", href: "/products" },
+    ...NAV_LINKS.filter((link) => link.label !== "Compounds").map((link) => ({
+      label: link.label,
+      href: link.href,
+    })),
+  ];
+
   return (
     <nav
       style={{
@@ -59,20 +74,48 @@ export default function NavigationBar({
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: "32px" }}>
-        {["Products", "Research", "Documentation"].map((item) => (
-          <a
-            key={item}
-            href="#"
+        {navItems.map((item, idx) => (
+          <div
+            key={item.label}
             style={{
-              color: "#888",
-              fontSize: "14px",
-              fontWeight: 500,
-              textDecoration: "none",
-              transition: "color 0.3s",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              cursor: "pointer",
+            }}
+            onMouseEnter={() => setHoveredIndex(idx)}
+            onMouseLeave={() => setHoveredIndex(null)}
+            onClick={() => {
+              if (item.href.startsWith("/")) {
+                router.push(item.href);
+              }
             }}
           >
-            {item}
-          </a>
+            <span
+              style={{
+                color: "#888",
+                fontSize: "14px",
+                fontWeight: 500,
+                textDecoration: "none",
+                transition: "color 0.3s",
+                position: "relative",
+                paddingBottom: "4px",
+              }}
+            >
+              {item.label}
+            </span>
+            <span
+              style={{
+                display: "block",
+                height: "3px",
+                width: hoveredIndex === idx ? "100%" : "0%",
+                background: "linear-gradient(90deg, #ff2d55, #ff6b2c, #ffb800)",
+                borderRadius: "2px",
+                transition: "width 0.3s cubic-bezier(.4,0,.2,1)",
+                marginTop: "2px",
+              }}
+            />
+          </div>
         ))}
         <button
           style={{

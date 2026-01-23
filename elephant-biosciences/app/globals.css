@@ -14,26 +14,23 @@
   --border-color: rgba(255, 255, 255, 0.06);
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+@layer base {
+  * {
+    @apply m-0 p-0 box-border;
+  }
 
-html {
-  scroll-behavior: smooth;
-}
+  html {
+    @apply scroll-smooth;
+  }
 
-body {
-  background-color: #030304;
-  color: #ffffff;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  body {
+    @apply bg-black text-white antialiased;
+  }
 }
 
 @layer components {
   .glass-card {
-    @apply bg-card backdrop-blur-xl border border-border rounded-3xl;
+    @apply bg-zinc-900/50 backdrop-blur-xl border border-white/10 rounded-3xl;
   }
 
   .gradient-text {
@@ -44,55 +41,49 @@ body {
     background-size: 200% 200%;
     animation: gradientShift 5s ease infinite;
   }
+
+  .noise-overlay {
+    @apply fixed inset-0 pointer-events-none z-[7] opacity-[0.025];
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+
+  .scanlines {
+    @apply fixed inset-0 pointer-events-none z-[8];
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.015) 2px,
+      rgba(0, 0, 0, 0.015) 4px
+    );
+  }
 }
 
-.noise-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 7;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-}
+@layer utilities {
+  ::selection {
+    @apply bg-orange-500/30 text-white;
+  }
 
-.scanlines {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 8;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(0, 0, 0, 0.015) 2px,
-    rgba(0, 0, 0, 0.015) 4px
-  );
-}
+  ::-webkit-scrollbar {
+    @apply w-2;
+  }
 
-::selection {
-  background: rgba(255, 107, 44, 0.3);
-  color: white;
-}
+  ::-webkit-scrollbar-track {
+    @apply bg-black;
+  }
 
-::-webkit-scrollbar {
-  width: 8px;
-}
+  ::-webkit-scrollbar-thumb {
+    @apply bg-orange-500 rounded;
+  }
 
-::-webkit-scrollbar-track {
-  background: #030304;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #ff6b2c;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #ff2d55;
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-red-500;
+  }
 }
 
 @keyframes gradientShift {
-  0%, 100% {
+  0%,
+  100% {
     background-position: 0% 50%;
   }
   50% {
