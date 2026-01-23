@@ -8,6 +8,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { forwardRef, useRef } from "react";
+import { useRouter } from "next/navigation";
 
 interface HeroSectionProps {
   canvasRef: React.RefObject<HTMLCanvasElement>;
@@ -19,6 +20,7 @@ interface HeroSectionProps {
 const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
   ({ canvasRef, isImagesLoaded, currentFrame, onProgressChange }, ref) => {
     const sectionRef = useRef<HTMLElement>(null);
+    const router = useRouter();
 
     // Scroll tracking for zoom animation
     const { scrollYProgress } = useScroll({
@@ -55,27 +57,18 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
               "url('/images/base.jpg') center center / cover no-repeat",
           }}
         >
-          {/* Canvas background only, eyepiece frame removed */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div
-              className="relative"
+          {/* Full Screen Canvas background */}
+          <div className="absolute inset-0">
+            <canvas
+              ref={canvasRef}
               style={{
-                width: "70vw",
-                maxWidth: "800px",
-                aspectRatio: "1",
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                opacity: isImagesLoaded ? 1 : 0,
+                transition: "opacity 0.5s",
               }}
-            >
-              <canvas
-                ref={canvasRef}
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  opacity: isImagesLoaded ? 1 : 0,
-                  transition: "opacity 0.5s",
-                }}
-              />
-            </div>
+            />
           </div>
           {/* Left Content - "We are precision" */}
           <motion.div
@@ -83,16 +76,16 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
             style={{ opacity: textOpacity, y: textY }}
           >
             <h1 className="font-bold mb-8">
-              <div className="text-5xl md:text-7xl leading-tight text-gray-900 drop-shadow-lg">
+              <div className="text-5xl md:text-7xl leading-tight text-[#8C2224] drop-shadow-lg">
                 We are
               </div>
-              <div className="text-5xl md:text-7xl leading-tight bg-gradient-to-r from-orange-700 to-blue-700 bg-clip-text text-transparent drop-shadow-lg">
+              <div className="text-5xl md:text-7xl leading-tight text-[#8C2224] drop-shadow-lg">
                 precision
               </div>
             </h1>
 
             <div className="space-y-6">
-              <h2 className="text-xl md:text-2xl font-light text-gray-900 drop-shadow-lg">
+              <h2 className="text-xl md:text-2xl font-light text-[#8C2224] drop-shadow-lg">
                 Your
                 <br />
                 gateway to
@@ -100,9 +93,9 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
                 discovery
               </h2>
 
-              <div className="w-12 h-0.5 bg-gradient-to-r from-blue-700 to-orange-700"></div>
+              <div className="w-12 h-0.5 bg-[#8C2224]"></div>
 
-              <p className="text-gray-800 text-sm md:text-base leading-relaxed opacity-95 drop-shadow-lg">
+              <p className="text-[#8C2224] text-sm md:text-base leading-relaxed opacity-95 drop-shadow-lg">
                 Every compound is engineered with unparalleled
                 <br />
                 accuracy and research integrity — so you can focus on
@@ -120,48 +113,51 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
             style={{ opacity: textOpacity, y: textY }}
           >
             <h1 className="font-bold">
-              <div className="text-5xl md:text-7xl leading-tight text-gray-900 drop-shadow-lg">
+              <div className="text-5xl md:text-7xl leading-tight text-[#8C2224] drop-shadow-lg">
                 We are
               </div>
-              <div className="text-5xl md:text-7xl leading-tight bg-gradient-to-l from-blue-700 to-orange-700 bg-clip-text text-transparent drop-shadow-lg">
+              <div className="text-5xl md:text-7xl leading-tight text-[#8C2224] drop-shadow-lg">
                 innovation
               </div>
             </h1>
           </motion.div>
 
           {/* Bottom CTA */}
-          <motion.div
-            className="absolute bottom-20 left-1/2 -translate-x-1/2 flex items-center gap-4 z-10"
-            style={{ opacity: textOpacity }}
-          >
-            <button className="glass bg-white/80 backdrop-blur-md border border-gray-300 text-blue-900 px-8 py-3 rounded-full font-semibold hover:bg-white transition-all hover:scale-105 shadow-lg">
+          <div className="absolute bottom-20 left-1/2 -translate-x-1/2 flex items-center gap-4 z-10">
+            <button
+              onClick={() => router.push("/products")}
+              style={{
+                padding: "12px 24px",
+                background: "#8C2224",
+                border: "none",
+                borderRadius: "100px",
+                color: "#fff",
+                fontSize: "15px",
+                fontWeight: 700,
+                cursor: "pointer",
+                boxShadow: "0 4px 20px rgba(140, 34, 36, 0.15)",
+                transition: "transform 0.3s, box-shadow 0.3s",
+                letterSpacing: 0.5,
+              }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.transform = "scale(1.05)")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.transform = "scale(1)")
+              }
+            >
               Explore Products
             </button>
-            <button className="glass bg-blue-700/20 backdrop-blur-md border border-blue-700/40 text-blue-700 p-3 rounded-full hover:bg-blue-700/30 transition-all hover:scale-105 shadow-lg">
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M14 5l7 7m0 0l-7 7m7-7H3"
-                />
-              </svg>
-            </button>
-          </motion.div>
+          </div>
 
           {/* Scroll Indicator */}
           <motion.div
-            className="absolute bottom-20 right-8 flex items-center gap-32 text-blue-900 text-sm drop-shadow-lg"
+            className="absolute bottom-20 right-8 flex items-center gap-32 text-[#8C2224] text-sm drop-shadow-lg"
             style={{ opacity: textOpacity }}
           >
             <div className="flex items-center gap-2">
               <span className="tracking-widest">SCROLL DOWN</span>
-              <div className="w-px h-12 bg-blue-700/50"></div>
+              <div className="w-px h-12 bg-[#8C2224]/50"></div>
             </div>
             <span className="tracking-wider">TO BEGIN EXPLORATION</span>
           </motion.div>
