@@ -1,4 +1,10 @@
+import type { Metadata } from 'next'
 import './globals.css'
+
+export const metadata: Metadata = {
+  title: 'BioTech Premium | Research-Grade Peptides',
+  description: 'Premium biotech research compounds for advanced scientific applications',
+}
 
 export default function RootLayout({
   children,
@@ -7,7 +13,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className="antialiased">{children}</body>
     </html>
   )
 }

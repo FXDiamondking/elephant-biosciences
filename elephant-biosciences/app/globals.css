@@ -2,100 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg-primary: #030304;
-  --bg-secondary: #0a0a0c;
-  --text-primary: #ffffff;
-  --text-secondary: #8a8a95;
-  --text-muted: #4a4a55;
-  --accent-red: #ff2d55;
-  --accent-orange: #ff6b2c;
-  --accent-gold: #ffb800;
-  --border-color: rgba(255, 255, 255, 0.06);
-}
-
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
+  padding: 0;
+  margin: 0;
 }
 
-html {
-  scroll-behavior: smooth;
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: #000;
+  color: #f5f5f5;
 }
 
 body {
-  background-color: #030304;
-  color: #ffffff;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-@layer components {
-  .glass-card {
-    @apply bg-card backdrop-blur-xl border border-border rounded-3xl;
-  }
-
-  .gradient-text {
-    background: linear-gradient(135deg, #ff6b2c, #ff2d55, #ffb800);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    background-size: 200% 200%;
-    animation: gradientShift 5s ease infinite;
-  }
-}
-
-.noise-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 7;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-}
-
-.scanlines {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 8;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(0, 0, 0, 0.015) 2px,
-    rgba(0, 0, 0, 0.015) 4px
-  );
-}
-
 ::selection {
-  background: rgba(255, 107, 44, 0.3);
+  background-color: #EA580C;
   color: white;
 }
 
+/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #030304;
+  background: #0a0a0a;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #ff6b2c;
+  background: #333;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ff2d55;
+  background: #EA580C;
 }
 
-@keyframes gradientShift {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
 }

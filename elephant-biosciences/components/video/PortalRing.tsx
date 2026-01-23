@@ -2,7 +2,7 @@
 
 import { cn } from '@/lib/utils'
 import { easeOutCubic } from '@/lib/utils'
-import { VIDEO_CONFIG } from '@/lib/constants'
+import { VIDEO_CONFIG } from '../../lib/constants'
 
 interface PortalRingProps {
   heroProgress: number

@@ -1,136 +1,76 @@
 'use client'
 
-import { forwardRef, useState, useEffect } from 'react'
-import { useVideoScrub } from '@/hooks/useVideoScrub'
-import { easeOutCubic } from '@/lib/utils'
-import VideoEffects from './VideoEffects'
-import VideoProgress from './VideoProgress'
-import type { MousePosition } from '@/types'
+import { useEffect, useRef, useState } from 'react'
 
-interface VideoBackgroundProps {
-  heroProgress: number
-  mousePosition: MousePosition
-  onLoad?: () => void
-}
+export default function VideoBackground() {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [isPlaying, setIsPlaying] = useState(false)
 
-const VideoBackground = forwardRef<HTMLVideoElement, VideoBackgroundProps>(
-  ({ heroProgress, mousePosition, onLoad }, ref) => {
-    const [hasError, setHasError] = useState(false)
-    const [windowSize, setWindowSize] = useState({ width: 0, height: 0 })
-    const videoState = useVideoScrub(ref as React.RefObject<HTMLVideoElement>, heroProgress)
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
 
-    useEffect(() => {
-      setWindowSize({ width: window.innerWidth, height: window.innerHeight })
-      const handleResize = () => {
-        setWindowSize({ width: window.innerWidth, height: window.innerHeight })
+    video.playbackRate = 0.7
+
+    const playVideo = async () => {
+      try {
+        await video.play()
+        setIsPlaying(true)
+        console.log('Video playing successfully')
+      } catch (error) {
+        console.error('Video play error:', error)
       }
-      window.addEventListener('resize', handleResize)
-      return () => window.removeEventListener('resize', handleResize)
-    }, [])
+    }
 
-    const parallaxX = mousePosition.normalizedX * 15
-    const parallaxY = -mousePosition.normalizedY * 15
+    // Try to play when video is ready
+    video.addEventListener('loadeddata', playVideo)
+    
+    // Also try immediately
+    if (video.readyState >= 2) {
+      playVideo()
+    }
 
-    const maskProgress = Math.max(0, (heroProgress - 0.15) / 0.85)
-    const maskSize = easeOutCubic(maskProgress) * Math.max(windowSize.height, windowSize.width) * 1.5
+    return () => {
+      video.removeEventListener('loadeddata', playVideo)
+    }
+  }, [])
 
-    const showProgress = heroProgress > 0.05 && heroProgress < 0.95
-
-    return (
-      <div className="fixed inset-0 z-[1] overflow-hidden bg-primary">
-        <div
-          className="absolute flex items-center justify-center"
-          style={{
-            width: '100%',
-            height: '100%',
-            left: '50%',
-            top: '50%',
-            transform: `translate(calc(-50% + ${parallaxX}px), calc(-50% + ${parallaxY}px))`,
-          }}
+  return (
+    <>
+      {/* Video Background - Lowest Layer */}
+      <div className="fixed inset-0 z-0 overflow-hidden bg-black">
+        <video
+          ref={videoRef}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          className="absolute inset-0 w-full h-full object-cover"
         >
-          {/* ====================================
-              YOUR VIDEO SOURCE - UPDATED TO mov1
-              ==================================== */}
-          <video
-            ref={ref}
-            className="min-w-full min-h-full w-auto h-auto object-cover origin-center transition-[filter] duration-300"
-            muted
-            playsInline
-            preload="auto"
-            onLoadedMetadata={onLoad}
-            onError={() => setHasError(true)}
-            style={{
-              transform: `scale(${videoState.scale})`,
-              filter: `blur(${videoState.blur}px)`,
-            }}
-          >
-            {/* ✅ UPDATED: Your video file name */}
-            <source src="/videos/mov1.mp4" type="video/mp4" />
-            
-            {/* Optional: Add WebM version for better browser support */}
-            {/* <source src="/videos/mov1.webm" type="video/webm" /> */}
-          </video>
-        </div>
+          <source src="/mov1.mp4" type="video/mp4" />
+        </video>
 
-        <VideoEffects isGlowActive={heroProgress > 0.2} />
-
-        {/* Circular Mask */}
-        <div
-          className="absolute inset-0 z-[4] pointer-events-none bg-primary"
-          style={{
-            WebkitMask: `radial-gradient(circle at 50% 50%, transparent ${maskSize}px, black ${maskSize + 100}px)`,
-            mask: `radial-gradient(circle at 50% 50%, transparent ${maskSize}px, black ${maskSize + 100}px)`,
-          }}
-        />
-
-        {/* Letterbox Top */}
-        <div
-          className={`fixed left-0 right-0 top-0 bg-primary z-[6] transition-all duration-1000 ${
-            heroProgress > 0.3 ? 'h-[10%]' : 'h-0'
-          }`}
-        />
+        {/* Dark overlay to make content readable but video still visible */}
+        <div className="absolute inset-0 bg-black/40" />
         
-        {/* Letterbox Bottom */}
-        <div
-          className={`fixed left-0 right-0 bottom-0 bg-primary z-[6] transition-all duration-1000 ${
-            heroProgress > 0.3 ? 'h-[10%]' : 'h-0'
-          }`}
-        />
-
-        {/* Video Progress UI */}
-        {videoState.isReady && (
-          <VideoProgress
-            currentTime={videoState.currentTime}
-            duration={videoState.duration}
-            progress={videoState.progress}
-            isVisible={showProgress}
-          />
-        )}
-
-        {/* Error Fallback */}
-        {hasError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-gradient-to-br from-primary via-secondary to-primary">
-            <div className="w-20 h-20 border-2 border-accent-orange rounded-full flex items-center justify-center animate-spin">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ff6b2c" strokeWidth="2">
-                <polygon points="5 3 19 12 5 21 5 3" />
-              </svg>
-            </div>
-            <div className="text-center text-text-muted text-sm max-w-md px-4">
-              <p className="font-semibold mb-2">Video not found</p>
-              <p>
-                Make sure your video is at:{' '}
-                <code className="bg-accent-orange/10 text-accent-orange px-2 py-1 rounded text-xs">
-                  public/videos/mov1.mp4
-                </code>
-              </p>
-            </div>
-          </div>
-        )}
+        {/* Gradient overlays */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/60" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/50" />
+        
+        {/* Center spotlight effect - makes bacteria area brighter */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.5)_100%)]" />
+        
+        {/* Subtle orange tint in center */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(234,88,12,0.1)_0%,transparent_50%)]" />
       </div>
-    )
-  }
-)
 
-VideoBackground.displayName = 'VideoBackground'
-
-export default VideoBackground
+      {/* Debug indicator - remove in production */}
+      {!isPlaying && (
+        <div className="fixed bottom-4 left-4 z-[100] bg-red-500/80 text-white text-xs px-3 py-1 rounded-full">
+          Video loading...
+        </div>
+      )}
+    </>
+  )
+}
