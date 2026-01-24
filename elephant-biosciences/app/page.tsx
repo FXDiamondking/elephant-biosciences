@@ -2,7 +2,13 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
-import { AnimatePresence, MotionValue } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  MotionValue,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import NavigationBar from "../components/sections/NavigationBar";
 import LoadingSection from "../components/sections/LoadingSection";
 import WindowZoomSection from "../components/sections/WindowZoomSection";
@@ -31,7 +37,7 @@ export default function Home() {
   const rafRef = useRef<number>();
 
   // States
-  const [scrollY, setScrollY] = useState(0);
+  const [scrollY, setScrollYState] = useState(0);
   const [mouseX, setMouseX] = useState(0);
   const [mouseY, setMouseY] = useState(0);
   const [windowHeight, setWindowHeight] = useState(1000);
@@ -41,6 +47,30 @@ export default function Home() {
   const [currentFrame, setCurrentFrame] = useState(0);
   const [microscopeProgress, setMicroscopeProgress] =
     useState<MotionValue<number> | null>(null);
+
+  const { scrollYProgress: totalProgress } = useScroll();
+
+  // Opacity for the internal title (revealed via mask)
+  // Vanishes as the persistent title fades in to avoid doubling
+  const internalTitleOpacity = useTransform(totalProgress, [0.3, 0.33], [1, 0]);
+
+  // Persistent Title Animation (Moves to top after zoom)
+  // Zoom ends at 600vh. Total page is 1800vh. 600/1800 = 0.33
+  // Handover scale matches the end scale of HeroSection (1.0)
+  const titleY = useTransform(totalProgress, [0.38, 0.45], ["50%", "24px"]);
+  const titleScale = useTransform(totalProgress, [0.38, 0.45], [1, 0.45]);
+  const titleOpacity = useTransform(
+    totalProgress,
+    [0.3, 0.33, 0.95, 1],
+    [0, 1, 1, 0]
+  );
+
+  // Background Video Animation (Reveals as we zoom)
+  const videoOpacity = useTransform(
+    totalProgress,
+    [0.18, 0.32], // Gradually reveal between middle of zoom and end of zoom
+    [0, 1]
+  );
 
   // Preload microscope images
   useEffect(() => {
@@ -112,7 +142,7 @@ export default function Home() {
   // General scroll handling
   useEffect(() => {
     const handleScroll = () => {
-      setScrollY(window.scrollY);
+      setScrollYState(window.scrollY);
       const techSpecsThreshold = window.innerHeight * 12;
       setTechSpecsVisible(window.scrollY > techSpecsThreshold);
     };
@@ -144,7 +174,7 @@ export default function Home() {
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
-  const totalScrollProgress = scrollY / (windowHeight * 16);
+  const totalScrollProgress = scrollY / (windowHeight * 18);
 
   return (
     <div style={{ minHeight: "1800vh", backgroundColor: "#000" }}>
@@ -183,6 +213,22 @@ export default function Home() {
         }}
       />
 
+      {/* Persistent Brand Title */}
+      <motion.div
+        className="fixed left-0 right-0 z-[100] flex justify-center pointer-events-none"
+        style={{
+          top: "0",
+          y: titleY,
+          scale: titleScale,
+          opacity: titleOpacity,
+          transformOrigin: "center center",
+        }}
+      >
+        <h1 className="text-white text-5xl md:text-7xl lg:text-5xl font-light tracking-[0.2em]">
+          Elephant Biosciences
+        </h1>
+      </motion.div>
+
       {/* Navigation */}
       <NavigationBar
         scrollY={scrollY}
@@ -196,7 +242,7 @@ export default function Home() {
         isImagesLoaded={isImagesLoaded}
       /> */}
 
-      {/* Hero Section with Microscope Window */}
+      {/* Microscope Zoom - Reveals Home Content through its lens */}
       <HeroSection
         canvasRef={canvasRef}
         isImagesLoaded={isImagesLoaded}
@@ -204,69 +250,47 @@ export default function Home() {
         onProgressChange={(progress: MotionValue<number>) =>
           setMicroscopeProgress(progress)
         }
-      />
+      >
+        <Hero opacity={internalTitleOpacity} />
+      </HeroSection>
 
-      {/* Phase 2: Microscope Frame Sequence */}
-      {/* <MicroscopeSequenceSection
-        canvasRef={canvasRef}
-        isImagesLoaded={isImagesLoaded}
-        currentFrame={currentFrame}
-        onProgressChange={(progress: MotionValue<number>) =>
-          setMicroscopeProgress(progress)
-        }
-      /> */}
-
-      {/* Home content section - appears after microscope sequence */}
-      <div className="relative min-h-screen">
-        {/* Fixed Background Videos */}
-        <div className="fixed inset-0 z-0">
-          {/* Background video */}
-          <video
+      {/* Main content revealed after zoom */}
+      <div className="relative">
+        {/* Persist video across remaining sections */}
+        <div className="fixed inset-0 z-0 pointer-events-none">
+          <motion.video
             autoPlay
             loop
             muted
             playsInline
             className="absolute top-0 left-0 w-full h-full object-cover"
             style={{
-              opacity: scrollY > windowHeight * 4 ? 1 : 0,
-              transition: "opacity 0.5s ease-in-out",
+              opacity: videoOpacity,
             }}
           >
             <source src="/videos/movement.mp4" type="video/mp4" />
-          </video>
+          </motion.video>
         </div>
 
-        {/* Content Sections - will appear on top of videos */}
         <div className="relative z-10">
-          <Hero />
           <AboutSection />
           <AboutBrandGrid />
+
+          {microscopeProgress && (
+            <BacteriaSection
+              mouseX={mouseX}
+              mouseY={mouseY}
+              microscopeProgress={microscopeProgress}
+            />
+          )}
+
+          <ProductHeroSection />
+          <TechnicalSpecs isVisible={techSpecsVisible} />
+          <StatsOverviewSection />
+          <FeaturesSection />
+          <FooterSection />
         </div>
       </div>
-
-      {/* Phase 3: Bacteria 3D Scene */}
-      {/* {microscopeProgress && (
-        <BacteriaSection
-          mouseX={mouseX}
-          mouseY={mouseY}
-          microscopeProgress={microscopeProgress}
-        />
-      )} */}
-
-      {/* Product Hero Section */}
-      {/* <ProductHeroSection /> */}
-
-      {/* Technical Specifications */}
-      {/* <TechnicalSpecs isVisible={techSpecsVisible} /> */}
-
-      {/* Stats Overview */}
-      {/* <StatsOverviewSection /> */}
-
-      {/* Features Section */}
-      {/* <FeaturesSection /> */}
-
-      {/* Footer */}
-      {/* <FooterSection /> */}
     </div>
   );
 }
