@@ -18,6 +18,10 @@ import {
   renderFrameToCanvas,
   TOTAL_FRAMES,
 } from "../lib/imageUtils";
+import AboutBrandGrid from "components/sections/AboutBrandGrid";
+import AboutSection from "components/sections/AboutSection";
+import Hero from "components/sections/Hero";
+import HeroSection from "components/sections/HeroSection";
 
 export default function Home() {
   // Refs
@@ -180,13 +184,27 @@ export default function Home() {
       />
 
       {/* Navigation */}
-      <NavigationBar scrollY={scrollY} isImagesLoaded={isImagesLoaded} />
+      <NavigationBar
+        scrollY={scrollY}
+        isImagesLoaded={isImagesLoaded}
+        transparent={scrollY > windowHeight * 4}
+      />
 
       {/* Phase 1: Airplane Window Zoom
       <WindowZoomSection
         canvasRef={canvasRef}
         isImagesLoaded={isImagesLoaded}
       /> */}
+
+      {/* Hero Section with Microscope Window */}
+      <HeroSection
+        canvasRef={canvasRef}
+        isImagesLoaded={isImagesLoaded}
+        currentFrame={currentFrame}
+        onProgressChange={(progress: MotionValue<number>) =>
+          setMicroscopeProgress(progress)
+        }
+      />
 
       {/* Phase 2: Microscope Frame Sequence */}
       {/* <MicroscopeSequenceSection
@@ -198,39 +216,33 @@ export default function Home() {
         }
       /> */}
 
-      <MicroscopeSequenceSection
-        canvasRef={canvasRef}
-        isImagesLoaded={isImagesLoaded}
-        currentFrame={currentFrame}
-        onProgressChange={(progress: MotionValue<number>) =>
-          setMicroscopeProgress(progress)
-        }
-        canvasStyle={{
-          width: "70vw",
-          height: "70vw",
-          maxWidth: 800,
-          maxHeight: 600,
-          minWidth: 320,
-          minHeight: 240,
-        }}
-      />
+      {/* Home content section - appears after microscope sequence */}
+      <div className="relative min-h-screen">
+        {/* Fixed Background Videos */}
+        <div className="fixed inset-0 z-0">
+          {/* Background video */}
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="absolute top-0 left-0 w-full h-full object-cover"
+            style={{
+              opacity: scrollY > windowHeight * 4 ? 1 : 0,
+              transition: "opacity 0.5s ease-in-out",
+            }}
+          >
+            <source src="/videos/movement.mp4" type="video/mp4" />
+          </video>
+        </div>
 
-      {/* <Hero /> */}
-      {/* <AboutSection /> */}
-      {/* <AboutBrandGrid /> */}
-
-      {/* Bottom Video Section */}
-      {/* <section className="relative w-full h-screen overflow-hidden">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute top-0 left-0 w-full h-full object-cover"
-        >
-          <source src="/videos/Bottle.mp4" type="video/mp4" />
-        </video>
-      </section> */}
+        {/* Content Sections - will appear on top of videos */}
+        <div className="relative z-10">
+          <Hero />
+          <AboutSection />
+          <AboutBrandGrid />
+        </div>
+      </div>
 
       {/* Phase 3: Bacteria 3D Scene */}
       {/* {microscopeProgress && (

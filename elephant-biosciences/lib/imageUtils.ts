@@ -9,7 +9,7 @@ export const generateImagePaths = () => {
   const images: string[] = [];
   for (let i = 1; i <= TOTAL_FRAMES; i++) {
     const paddedNumber = i.toString().padStart(4, "0");
-    images.push(`/images/${paddedNumber}_converted.avif`);
+    images.push(`/images2/${paddedNumber}_converted.avif`);
   }
   return images;
 };
