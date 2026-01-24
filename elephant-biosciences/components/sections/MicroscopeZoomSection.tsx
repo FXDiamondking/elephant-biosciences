@@ -8,6 +8,7 @@ import {
   useTransform,
   useSpring,
   useMotionValueEvent,
+  useMotionTemplate,
 } from "framer-motion";
 
 // Generate array of image paths from 0001 to 0120
@@ -44,6 +45,11 @@ export default function MicroscopeZoomSection() {
     damping: 30,
     restDelta: 0.001,
   });
+
+  // Perspective transforms for depth
+  const backgroundScale = useTransform(smoothProgress, [0, 0.85], [1, 1.15]);
+  const canvasScale = useTransform(smoothProgress, [0, 0.85, 1], [1, 1.2, 1.4]);
+  const backgroundBlur = useTransform(smoothProgress, [0.7, 0.95], [0, 10]);
 
   // UI transforms
   const reticleOpacity = useTransform(smoothProgress, [0, 0.12], [1, 0]);
@@ -146,10 +152,12 @@ export default function MicroscopeZoomSection() {
     };
   }, [isLoaded, renderFrame]);
 
-  // Update frame based on scroll
+  // Update frame based on scroll with a realistic acceleration curve
   useMotionValueEvent(smoothProgress, "change", (latest) => {
+    // Math.pow(latest, 1.5) provides a nice slow-to-fast acceleration
+    const acceleratedProgress = Math.pow(latest, 1.5);
     const newFrame = Math.min(
-      Math.floor(latest * TOTAL_FRAMES),
+      Math.floor(acceleratedProgress * TOTAL_FRAMES),
       TOTAL_FRAMES - 1
     );
     frameRef.current = newFrame;
@@ -159,6 +167,13 @@ export default function MicroscopeZoomSection() {
   const frameNumber = (displayFrame + 1).toString().padStart(4, "0");
   const magnification = Math.round(1 + (displayFrame / TOTAL_FRAMES) * 499);
   const focusDepth = ((displayFrame / TOTAL_FRAMES) * 5).toFixed(2);
+
+  const maskSizeValue = useTransform(
+    smoothProgress,
+    [0, 0.9, 1],
+    [38, 49.5, 500]
+  );
+  const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 50%)`;
 
   return (
     <section ref={containerRef} className="relative h-[600vh]">
@@ -247,13 +262,13 @@ export default function MicroscopeZoomSection() {
         )}
 
         {/* Main canvas container */}
-        <div className="absolute inset-0">
+        <motion.div className="absolute inset-0" style={{ scale: canvasScale }}>
           <canvas
             ref={canvasRef}
             className="w-full h-full object-cover transition-opacity duration-500"
             style={{ opacity: isLoaded ? 1 : 0 }}
           />
-        </div>
+        </motion.div>
 
         {/* Microscope UI Overlay */}
         <motion.div

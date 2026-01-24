@@ -22,7 +22,7 @@ export default function ProductPage() {
     {
       name: "Peptide Lorem - 50gm",
       subtitle: "Lorem Ipsum",
-      video: "/videos/m4.webm",
+      video: "/videos/fin.webm",
     },
     {
       name: "Peptide Lorem - 50gm",

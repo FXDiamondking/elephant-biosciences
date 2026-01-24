@@ -2,6 +2,7 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
+import Image from "next/image";
 import {
   motion,
   AnimatePresence,
@@ -11,23 +12,15 @@ import {
 } from "framer-motion";
 import NavigationBar from "../components/sections/NavigationBar";
 import LoadingSection from "../components/sections/LoadingSection";
-import WindowZoomSection from "../components/sections/WindowZoomSection";
-import MicroscopeSequenceSection from "../components/sections/MicroscopeSequenceSection";
-import BacteriaSection from "../components/sections/BacteriaSection";
-import ProductHeroSection from "../components/sections/ProductHeroSection";
-import TechnicalSpecs from "../components/sections/TechnicalSpecs";
-import StatsOverviewSection from "../components/sections/StatsOverviewSection";
-import FeaturesSection from "../components/sections/FeaturesSection";
-import FooterSection from "../components/sections/FooterSection";
+import HeroSection from "../components/sections/HeroSection";
 import {
   loadMicroscopeImages,
   renderFrameToCanvas,
   TOTAL_FRAMES,
 } from "../lib/imageUtils";
-import AboutBrandGrid from "components/sections/AboutBrandGrid";
-import AboutSection from "components/sections/AboutSection";
-import Hero from "components/sections/Hero";
-import HeroSection from "components/sections/HeroSection";
+import AboutBrandGrid from "../components/sections/AboutBrandGrid";
+import AboutSection from "../components/sections/AboutSection";
+import HomePage from "./home/page";
 
 export default function Home() {
   // Refs
@@ -38,10 +31,7 @@ export default function Home() {
 
   // States
   const [scrollY, setScrollYState] = useState(0);
-  const [mouseX, setMouseX] = useState(0);
-  const [mouseY, setMouseY] = useState(0);
   const [windowHeight, setWindowHeight] = useState(1000);
-  const [techSpecsVisible, setTechSpecsVisible] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [isImagesLoaded, setIsImagesLoaded] = useState(false);
   const [currentFrame, setCurrentFrame] = useState(0);
@@ -51,24 +41,23 @@ export default function Home() {
   const { scrollYProgress: totalProgress } = useScroll();
 
   // Opacity for the internal title (revealed via mask)
-  // Vanishes as the persistent title fades in to avoid doubling
-  const internalTitleOpacity = useTransform(totalProgress, [0.3, 0.33], [1, 0]);
+  // Vanishes as the persistent title fades in for a "handoff" effect
+  const internalTitleOpacity = useTransform(totalProgress, [0.59, 0.6], [1, 0]);
 
   // Persistent Title Animation (Moves to top after zoom)
-  // Zoom ends at 600vh. Total page is 1800vh. 600/1800 = 0.33
-  // Handover scale matches the end scale of HeroSection (1.0)
-  const titleY = useTransform(totalProgress, [0.38, 0.45], ["50%", "24px"]);
-  const titleScale = useTransform(totalProgress, [0.38, 0.45], [1, 0.45]);
+  // Starts appearing exactly when the internal one begins to fade
+  const titleY = useTransform(totalProgress, [0.6, 0.75], ["45vh", "24px"]);
+  const titleScale = useTransform(totalProgress, [0.6, 0.75], [1.2, 0.45]);
   const titleOpacity = useTransform(
     totalProgress,
-    [0.3, 0.33, 0.95, 1],
+    [0.59, 0.6, 0.98, 1],
     [0, 1, 1, 0]
   );
 
   // Background Video Animation (Reveals as we zoom)
   const videoOpacity = useTransform(
     totalProgress,
-    [0.18, 0.32], // Gradually reveal between middle of zoom and end of zoom
+    [0.4, 0.6], // Fully visible by the time the iris opens
     [0, 1]
   );
 
@@ -128,8 +117,11 @@ export default function Home() {
 
     const unsubscribe = microscopeProgress.on("change", (latest) => {
       if (!isImagesLoaded) return;
+      // Exponential zoom curve for a more realistic "slow-to-fast" feel
+      // Starts slow and accelerates as it reaches the end
+      const easedProgress = Math.pow(latest, 1.5);
       const newFrame = Math.min(
-        Math.floor(latest * TOTAL_FRAMES),
+        Math.floor(easedProgress * TOTAL_FRAMES),
         TOTAL_FRAMES - 1
       );
       frameRef.current = Math.max(0, newFrame);
@@ -143,8 +135,6 @@ export default function Home() {
   useEffect(() => {
     const handleScroll = () => {
       setScrollYState(window.scrollY);
-      const techSpecsThreshold = window.innerHeight * 12;
-      setTechSpecsVisible(window.scrollY > techSpecsThreshold);
     };
 
     const handleResize = () => {
@@ -163,21 +153,10 @@ export default function Home() {
     };
   }, []);
 
-  // Mouse tracking for bacteria scene
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMouseX((e.clientX / window.innerWidth) * 2 - 1);
-      setMouseY(-(e.clientY / window.innerHeight) * 2 + 1);
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
-  const totalScrollProgress = scrollY / (windowHeight * 18);
+  const totalScrollProgress = scrollY / (windowHeight * 9);
 
   return (
-    <div style={{ minHeight: "1800vh", backgroundColor: "#000" }}>
+    <div style={{ minHeight: "900vh", backgroundColor: "#0a0a0b" }}>
       {/* Loading Screen */}
       <AnimatePresence>
         {!isImagesLoaded && (
@@ -236,13 +215,7 @@ export default function Home() {
         transparent={scrollY > windowHeight * 4}
       />
 
-      {/* Phase 1: Airplane Window Zoom
-      <WindowZoomSection
-        canvasRef={canvasRef}
-        isImagesLoaded={isImagesLoaded}
-      /> */}
-
-      {/* Microscope Zoom - Reveals Home Content through its lens */}
+      {/* Microscope Zoom - Reveals Full Content through its lens */}
       <HeroSection
         canvasRef={canvasRef}
         isImagesLoaded={isImagesLoaded}
@@ -251,44 +224,42 @@ export default function Home() {
           setMicroscopeProgress(progress)
         }
       >
-        <Hero opacity={internalTitleOpacity} />
+        <HomePage titleOpacity={internalTitleOpacity} />
       </HeroSection>
 
-      {/* Main content revealed after zoom */}
-      <div className="relative">
-        {/* Persist video across remaining sections */}
-        <div className="fixed inset-0 z-0 pointer-events-none">
-          <motion.video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="absolute top-0 left-0 w-full h-full object-cover"
-            style={{
-              opacity: videoOpacity,
-            }}
-          >
-            <source src="/videos/movement.mp4" type="video/mp4" />
-          </motion.video>
-        </div>
+      {/* Persist video across remaining sections */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <motion.video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute top-0 left-0 w-full h-full object-cover"
+          style={{
+            opacity: videoOpacity,
+          }}
+        >
+          <source src="/videos/movement.mp4" type="video/mp4" />
+        </motion.video>
+      </div>
 
-        <div className="relative z-10">
-          <AboutSection />
-          <AboutBrandGrid />
+      <AboutSection />
+      <AboutBrandGrid />
 
-          {microscopeProgress && (
-            <BacteriaSection
-              mouseX={mouseX}
-              mouseY={mouseY}
-              microscopeProgress={microscopeProgress}
+      <div className="relative z-10">
+        <div className="relative w-full min-h-screen bg-[#0a0a0b] flex flex-col items-center justify-center">
+          {/* Subtle radial glow to match the brand section lighting */}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(255,255,255,0.03)_0%,_transparent_80%)] pointer-events-none" />
+
+          <div className="relative w-full h-screen">
+            <Image
+              src="/Elephant.png"
+              alt="Elephant Biosciences"
+              fill
+              className="object-cover relative z-10"
+              priority
             />
-          )}
-
-          <ProductHeroSection />
-          <TechnicalSpecs isVisible={techSpecsVisible} />
-          <StatsOverviewSection />
-          <FeaturesSection />
-          <FooterSection />
+          </div>
         </div>
       </div>
     </div>
