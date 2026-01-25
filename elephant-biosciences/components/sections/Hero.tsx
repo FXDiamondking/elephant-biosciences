@@ -17,23 +17,22 @@ export default function Hero({ opacity = 1 }: { opacity?: any }) {
         />
       )}
       {/* Main Title Section */}
-      <section className="relative h-screen w-full flex flex-col items-center px-6">
+      <section className="relative h-screen w-full flex flex-col items-center justify-center px-6">
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.5, ease: "easeOut" }}
-          className="absolute flex flex-col items-center justify-center"
-          style={{ top: "67.5%", transform: "translateY(-50%)" }}
+          className="flex flex-col items-center justify-center w-full"
         >
           <motion.h1
             style={{ opacity }}
-            className="text-white text-xs md:text-lg lg:text-xl font-light tracking-[0.2em] mb-4 whitespace-nowrap text-center"
+            className="text-white text-2xl md:text-5xl lg:text-7xl font-bold tracking-wide mb-4 whitespace-nowrap text-center"
           >
             Elephant Biosciences
           </motion.h1>
           <motion.div
             style={{ opacity }}
-            className="w-12 h-[1px] bg-white/30 mt-2"
+            className="w-24 h-[2px] bg-white/40 mt-2"
           />
         </motion.div>
       </section>

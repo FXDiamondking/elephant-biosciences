@@ -4,13 +4,16 @@
 import AboutBrandGrid from "../../components/sections/AboutBrandGrid";
 import AboutSection from "../../components/sections/AboutSection";
 import Hero from "../../components/sections/Hero";
+import { motion } from "framer-motion";
 
 export default function HomePage({
   titleOpacity = 1,
+  sectionsOpacity = 1,
   showVideo = true,
   showSections = true,
 }: {
   titleOpacity?: any;
+  sectionsOpacity?: any;
   showVideo?: boolean;
   showSections?: boolean;
 }) {
@@ -37,10 +40,10 @@ export default function HomePage({
       </div>
 
       {showSections && (
-        <>
+        <motion.div style={{ opacity: sectionsOpacity }}>
           <AboutSection />
           <AboutBrandGrid />
-        </>
+        </motion.div>
       )}
     </div>
   );

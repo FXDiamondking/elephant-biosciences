@@ -8,13 +8,6 @@ gsap.registerPlugin(ScrollTrigger);
 export default function AboutSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
 
-  // Scroll to top on page load
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    }
-  }, []);
-
   useEffect(() => {
     const ctx = gsap.context(() => {
       // TITLE REVEAL - slide up + opacity
@@ -62,10 +55,7 @@ export default function AboutSection() {
 
   return (
     <section className="relative min-h-screen w-full flex items-center bg-transparent">
-      <div
-        ref={sectionRef}
-        className="relative z-10 max-w-7xl mx-auto px-6 py-20"
-      >
+      <div ref={sectionRef} className="relative z-10 max-w-7xl mx-auto">
         <div className="max-w-5xl">
           <h2 className="about-title text-white text-4xl md:text-6xl lg:text-7xl font-light leading-tight mb-8">
             Elephant Biosciences<sup className="text-1xl">®</sup> is a leading

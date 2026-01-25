@@ -41,36 +41,16 @@ export default function Home() {
   const { scrollYProgress: totalProgress } = useScroll();
 
   // Opacity for the internal title (revealed via mask)
-  // Vanishes as the persistent title fades in for a "handoff" effect exactly at the lens punch-through
-  // Adjusted thresholds to match the 400vh HeroSection (approx 0.36 of 1100vh total)
-  const internalTitleOpacity = useTransform(
-    totalProgress,
-    [0.32, 0.38],
-    [1, 0]
-  );
+  // Keeps the title visible throughout the entire zoom process
+  const internalTitleOpacity = 1;
 
-  // Persistent Title Animation (Moves to top after zoom)
-  // Starts appearing exactly when the internal one begins its burst growth
-  const titleY = useTransform(
-    totalProgress,
-    [0.32, 0.45, 0.55],
-    ["67.5vh", "67.5vh", "24px"]
-  );
-  const titleScale = useTransform(
-    totalProgress,
-    [0.32, 0.45, 0.55],
-    [0.25, 1.2, 0.45]
-  );
-  const titleOpacity = useTransform(
-    totalProgress,
-    [0.31, 0.35, 0.98, 1],
-    [0, 1, 1, 0]
-  );
+  // Synchronize the appearance of the next sections with the zoom progress
+  const sectionsOpacity = useTransform(totalProgress, [0.45, 0.52], [0, 1]);
 
   // Background Video Animation (Reveals as we zoom)
   const videoOpacity = useTransform(
     totalProgress,
-    [0.3, 0.38], // Fully visible by the time the iris opens
+    [0.3, 0.45], // Fully visible by the time title is atmost
     [0, 1]
   );
 
@@ -166,10 +146,10 @@ export default function Home() {
     };
   }, []);
 
-  const totalScrollProgress = scrollY / (windowHeight * 9);
+  const totalScrollProgress = scrollY / (windowHeight * 11);
 
   return (
-    <div style={{ minHeight: "1100vh" }} className="bg-transparent">
+    <div style={{ minHeight: "1200vh" }} className="bg-transparent">
       {/* Loading Screen */}
       <AnimatePresence>
         {!isImagesLoaded && (
@@ -209,7 +189,7 @@ export default function Home() {
       <NavigationBar
         scrollY={scrollY}
         isImagesLoaded={isImagesLoaded}
-        transparent={scrollY > windowHeight * 4}
+        transparent={scrollY > windowHeight * 5.5}
       />
 
       {/* Microscope Zoom - Reveals Full Content through its lens */}
@@ -223,8 +203,9 @@ export default function Home() {
       >
         <HomePage
           titleOpacity={internalTitleOpacity}
+          sectionsOpacity={sectionsOpacity}
           showVideo={false}
-          showSections={false}
+          showSections={true}
         />
       </HeroSection>
 
@@ -244,10 +225,13 @@ export default function Home() {
         </motion.video>
       </div>
 
-      <div className="relative z-10">
+      <motion.div
+        className="relative z-10"
+        style={{ opacity: sectionsOpacity }}
+      >
         <AboutSection />
         <AboutBrandGrid />
-      </div>
+      </motion.div>
 
       {/* Fixed Explore Products Button */}
       <div

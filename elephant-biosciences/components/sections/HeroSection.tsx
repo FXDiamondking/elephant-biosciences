@@ -62,33 +62,31 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
     // Increased the peak scale for a more dramatic entrance into the lens
     const canvasScale = useTransform(
       smoothProgress,
-      [0, 0.4, 0.7, 0.85, 0.94, 1],
+      [0, 0.4, 0.7, 0.85, 0.9, 1],
       [1, 1.2, 1.8, 3.5, 8.5, 15]
     );
 
-    // Fixed internal content scale until the microscope zoom is "full" (around 0.9)
-    // Then it bursts open and grows to its final fixed size
+    // Initial content size stays small and static until the very end "burst"
+    // Increased initial scale and mask for better title readability while scrolling down
     const contentScale = useTransform(
       smoothProgress,
-      [0, 0.9, 0.96, 1],
-      [0.25, 0.25, 1.2, 1.8]
+      [0, 0.85, 0.98, 1],
+      [0.4, 0.4, 1.0, 1.1]
     );
 
     // Using vmin to maintain a perfect circle relative to the smaller screen dimension
-    // The iris is now FIXED size relative to the screen until the zoom is complete
-    // Adjusted for smaller canvas (40% width, 65% height)
     const maskSizeValue = useTransform(
       smoothProgress,
-      [0, 0.9, 0.97, 1],
-      [9, 9, 150, 150]
+      [0, 0.85, 0.98, 1],
+      [14, 14, 150, 150]
     );
     const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 67.5%)`;
 
     // Fade out the microscope elements as we punch through
-    // Timing synced with the mask expansion to conceal the "next page" logic
+    // Timing synced with the mask expansion
     const microscopeOpacity = useTransform(
       smoothProgress,
-      [0.92, 0.985],
+      [0.85, 0.98],
       [1, 0]
     );
 
@@ -153,7 +151,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
         ref={sectionRef}
         className="relative"
         style={{
-          height: "400vh", // Further extended to make the scroll speed feel more natural and smooth
+          height: "600vh", // Extended to ensure title reaches "atmost" before release
           backgroundColor: "transparent", // Enable background video reveal
         }}
       >
