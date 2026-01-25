@@ -46,16 +46,16 @@ export default function MicroscopeSequenceSection({
   onProgressChange(smoothMicroscopeProgress);
 
   // Microscope UI transforms
-  // const microscopeUIOpacity = useTransform(
-  //   smoothMicroscopeProgress,
-  //   [0, 0.05, 0.85, 0.95],
-  //   [0, 1, 1, 0]
-  // );
-  // const reticleOpacity = useTransform(
-  //   smoothMicroscopeProgress,
-  //   [0, 0.1, 0.7, 0.85],
-  //   [0, 1, 1, 0]
-  // );
+  const microscopeUIOpacity = useTransform(
+    smoothMicroscopeProgress,
+    [0, 0.05, 0.85, 0.95],
+    [0, 1, 1, 0]
+  );
+  const reticleOpacity = useTransform(
+    smoothMicroscopeProgress,
+    [0, 0.1, 0.7, 0.85],
+    [0, 1, 1, 0]
+  );
 
   // Calculations
   const magnification = Math.round(1 + (currentFrame / TOTAL_FRAMES) * 499);

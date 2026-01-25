@@ -52,8 +52,8 @@ export default function MicroscopeZoomSection() {
   const backgroundBlur = useTransform(smoothProgress, [0.7, 0.95], [0, 10]);
 
   // UI transforms
-  // const reticleOpacity = useTransform(smoothProgress, [0, 0.12], [1, 0]);
-  // const videoOpacity = useTransform(smoothProgress, [0.88, 0.96], [0, 1]);
+  const reticleOpacity = useTransform(smoothProgress, [0, 0.12], [1, 0]);
+  const videoOpacity = useTransform(smoothProgress, [0.88, 0.96], [0, 1]);
   const videoScale = useTransform(smoothProgress, [0.88, 1], [0.92, 1]);
   const contentOpacity = useTransform(smoothProgress, [0.75, 0.88], [0, 1]);
   const contentY = useTransform(smoothProgress, [0.75, 0.88], [40, 0]);
@@ -272,7 +272,7 @@ export default function MicroscopeZoomSection() {
 
         {/* Microscope UI Overlay */}
         <motion.div
-          // style={{ opacity: reticleOpacity }}
+          style={{ opacity: reticleOpacity }}
           className="absolute inset-0 z-20 pointer-events-none"
         >
           {/* Vignette */}
