@@ -8,6 +8,7 @@ import {
   useSpring,
   useTransform,
   MotionValue,
+  useMotionTemplate,
 } from "framer-motion";
 import DataPanel from "../ui/DataPanel";
 import { TOTAL_FRAMES } from "../../lib/imageUtils";
@@ -60,6 +61,13 @@ export default function MicroscopeSequenceSection({
   const magnification = Math.round(1 + (currentFrame / TOTAL_FRAMES) * 499);
   const focusDepth = ((currentFrame / TOTAL_FRAMES) * 5).toFixed(2);
   const frameNumber = (currentFrame + 1).toString().padStart(4, "0");
+
+  const maskSizeValue = useTransform(
+    smoothMicroscopeProgress,
+    [0, 0.9, 1],
+    [38, 49.5, 500]
+  );
+  const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 50%)`;
 
   return (
     <section

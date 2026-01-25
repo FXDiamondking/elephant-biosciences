@@ -61,44 +61,45 @@ export default function AboutSection() {
   }, []);
 
   return (
-    <section className="relative min-h-screen w-full overflow-hidden flex items-center">
+    <section className="relative min-h-screen w-full flex items-center">
       <div
         ref={sectionRef}
         className="relative z-10 max-w-7xl mx-auto px-6 py-20"
       >
         <div className="max-w-5xl">
           <h2 className="about-title text-white text-4xl md:text-6xl lg:text-7xl font-light leading-tight mb-8">
-            Jesko Jets<sup className="text-1xl">®</sup> is a private aviation
-            operator with over 5,000 missions completed across 150+ countries.
-            From international executives to global industries, our clients
-            trust us to deliver on time, every time.
+            Elephant Biosciences<sup className="text-1xl">®</sup> is a leading
+            biotech research laboratory with over 5,000 molecular studies
+            completed globally. From research institutions to innovative startup
+            labs, our partners trust us to deliver absolute scientific
+            precision.
           </h2>
 
           <div className="flex flex-wrap gap-8 mt-16 text-white/90">
             <div className="about-item flex items-center gap-3">
               <div className="w-10 h-10 rounded-full border border-white/40 flex items-center justify-center">
-                🌍
+                🔬
               </div>
               <div>
                 <div className="text-xs uppercase tracking-wider text-white/70">
                   EST.
                 </div>
-                <div className="text-sm font-light">BY EVGENY DEMIDENKO</div>
-                <div className="text-sm font-light">2018</div>
+                <div className="text-sm font-light">SCIENTIFIC EXCELLENCE</div>
+                <div className="text-sm font-light">SINCE 2024</div>
               </div>
             </div>
 
             <div className="about-item flex items-center gap-3">
               <div>
-                <div className="text-lg font-light">Direct Access to</div>
-                <div className="text-sm text-white/70">Private Aviation</div>
+                <div className="text-lg font-light">Molecular Accuracy</div>
+                <div className="text-sm text-white/70">Research Standards</div>
               </div>
             </div>
 
             <div className="about-item flex items-center gap-3">
               <div>
-                <div className="text-lg font-light">Your Freedom to</div>
-                <div className="text-sm text-white/70">Enjoy Life</div>
+                <div className="text-lg font-light">Innovation at Scale</div>
+                <div className="text-sm text-white/70">Future of Biology</div>
               </div>
             </div>
           </div>

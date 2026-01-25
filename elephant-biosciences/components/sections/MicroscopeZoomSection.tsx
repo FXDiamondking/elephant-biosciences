@@ -1,15 +1,22 @@
 // src/components/sections/MicroscopeZoomSection.tsx (Alternative - More Performant Version)
-'use client';
+"use client";
 
-import { useRef, useEffect, useState, useCallback } from 'react';
-import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from 'framer-motion';
+import { useRef, useEffect, useState, useCallback } from "react";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useSpring,
+  useMotionValueEvent,
+  useMotionTemplate,
+} from "framer-motion";
 
 // Generate array of image paths from 0001 to 0120
 const generateImagePaths = () => {
   const images: string[] = [];
   for (let i = 1; i <= 120; i++) {
-    const paddedNumber = i.toString().padStart(4, '0');
-    images.push(`/images/${paddedNumber}_converted.avif`);
+    const paddedNumber = i.toString().padStart(4, "0");
+    images.push(`/images2/${paddedNumber}_converted.avif`);
   }
   return images;
 };
@@ -30,7 +37,7 @@ export default function MicroscopeZoomSection() {
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start start', 'end end'],
+    offset: ["start start", "end end"],
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
@@ -38,6 +45,11 @@ export default function MicroscopeZoomSection() {
     damping: 30,
     restDelta: 0.001,
   });
+
+  // Perspective transforms for depth
+  const backgroundScale = useTransform(smoothProgress, [0, 0.85], [1, 1.15]);
+  const canvasScale = useTransform(smoothProgress, [0, 0.85, 1], [1, 1.2, 1.4]);
+  const backgroundBlur = useTransform(smoothProgress, [0.7, 0.95], [0, 10]);
 
   // UI transforms
   const reticleOpacity = useTransform(smoothProgress, [0, 0.12], [1, 0]);
@@ -101,13 +113,16 @@ export default function MicroscopeZoomSection() {
   // Render frame to canvas
   const renderFrame = useCallback((frameIndex: number) => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
+    const ctx = canvas?.getContext("2d");
     const img = imagesRef.current[frameIndex];
 
     if (!canvas || !ctx || !img) return;
 
     // Set canvas size on first render or if size changed
-    if (canvas.width !== img.naturalWidth || canvas.height !== img.naturalHeight) {
+    if (
+      canvas.width !== img.naturalWidth ||
+      canvas.height !== img.naturalHeight
+    ) {
       canvas.width = img.naturalWidth;
       canvas.height = img.naturalHeight;
     }
@@ -137,16 +152,28 @@ export default function MicroscopeZoomSection() {
     };
   }, [isLoaded, renderFrame]);
 
-  // Update frame based on scroll
-  useMotionValueEvent(smoothProgress, 'change', (latest) => {
-    const newFrame = Math.min(Math.floor(latest * TOTAL_FRAMES), TOTAL_FRAMES - 1);
+  // Update frame based on scroll with a realistic acceleration curve
+  useMotionValueEvent(smoothProgress, "change", (latest) => {
+    // Math.pow(latest, 1.5) provides a nice slow-to-fast acceleration
+    const acceleratedProgress = Math.pow(latest, 1.5);
+    const newFrame = Math.min(
+      Math.floor(acceleratedProgress * TOTAL_FRAMES),
+      TOTAL_FRAMES - 1
+    );
     frameRef.current = newFrame;
     setDisplayFrame(newFrame);
   });
 
-  const frameNumber = (displayFrame + 1).toString().padStart(4, '0');
+  const frameNumber = (displayFrame + 1).toString().padStart(4, "0");
   const magnification = Math.round(1 + (displayFrame / TOTAL_FRAMES) * 499);
   const focusDepth = ((displayFrame / TOTAL_FRAMES) * 5).toFixed(2);
+
+  const maskSizeValue = useTransform(
+    smoothProgress,
+    [0, 0.9, 1],
+    [38, 49.5, 500]
+  );
+  const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 50%)`;
 
   return (
     <section ref={containerRef} className="relative h-[600vh]">
@@ -159,7 +186,7 @@ export default function MicroscopeZoomSection() {
                 {/* Outer rotating ring */}
                 <motion.div
                   animate={{ rotate: 360 }}
-                  transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
                   className="absolute inset-0"
                 >
                   <svg className="w-full h-full" viewBox="0 0 100 100">
@@ -197,7 +224,13 @@ export default function MicroscopeZoomSection() {
                     className="transition-all duration-200"
                   />
                   <defs>
-                    <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <linearGradient
+                      id="progressGradient"
+                      x1="0%"
+                      y1="0%"
+                      x2="100%"
+                      y2="0%"
+                    >
                       <stop offset="0%" stopColor="#f97316" />
                       <stop offset="100%" stopColor="#ef4444" />
                     </linearGradient>
@@ -229,13 +262,13 @@ export default function MicroscopeZoomSection() {
         )}
 
         {/* Main canvas container */}
-        <div className="absolute inset-0 flex items-center justify-center">
+        <motion.div className="absolute inset-0" style={{ scale: canvasScale }}>
           <canvas
             ref={canvasRef}
-            className="max-w-full max-h-full w-auto h-auto object-contain transition-opacity duration-500"
+            className="w-full h-full object-cover transition-opacity duration-500"
             style={{ opacity: isLoaded ? 1 : 0 }}
           />
-        </div>
+        </motion.div>
 
         {/* Microscope UI Overlay */}
         <motion.div
@@ -265,7 +298,7 @@ export default function MicroscopeZoomSection() {
                 linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)
               `,
-              backgroundSize: '50px 50px',
+              backgroundSize: "50px 50px",
             }}
           />
 
@@ -347,16 +380,22 @@ export default function MicroscopeZoomSection() {
           className="absolute top-6 left-6 z-30 space-y-2"
         >
           <MicroscopeDataPanel label="MAGNIFICATION">
-            <span className="text-lg font-mono text-orange-400 tabular-nums">{magnification}x</span>
+            <span className="text-lg font-mono text-orange-400 tabular-nums">
+              {magnification}x
+            </span>
           </MicroscopeDataPanel>
 
           <MicroscopeDataPanel label="FRAME">
-            <span className="text-sm font-mono text-neutral-300 tabular-nums">{frameNumber}</span>
+            <span className="text-sm font-mono text-neutral-300 tabular-nums">
+              {frameNumber}
+            </span>
             <span className="text-[9px] text-neutral-600 ml-1">/ 0120</span>
           </MicroscopeDataPanel>
 
           <MicroscopeDataPanel label="FOCUS">
-            <span className="text-sm font-mono text-neutral-300 tabular-nums">{focusDepth}μm</span>
+            <span className="text-sm font-mono text-neutral-300 tabular-nums">
+              {focusDepth}μm
+            </span>
           </MicroscopeDataPanel>
 
           <MicroscopeDataPanel label="SPECIMEN">
@@ -371,7 +410,7 @@ export default function MicroscopeZoomSection() {
         >
           <MicroscopeDataPanel label="DATE" align="right">
             <span className="text-sm font-mono text-neutral-300">
-              {new Date().toLocaleDateString('en-CA')}
+              {new Date().toLocaleDateString("en-CA")}
             </span>
           </MicroscopeDataPanel>
 
@@ -394,11 +433,13 @@ export default function MicroscopeZoomSection() {
           className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30"
         >
           <div className="glass rounded-xl px-5 py-3 flex items-center gap-4">
-            <span className="text-[9px] text-neutral-500 tracking-wider">ZOOM</span>
+            <span className="text-[9px] text-neutral-500 tracking-wider">
+              ZOOM
+            </span>
             <div className="w-40 h-1.5 bg-white/10 rounded-full overflow-hidden">
               <motion.div
                 className="h-full bg-gradient-to-r from-orange-500 to-red-500 rounded-full"
-                style={{ scaleX: smoothProgress, transformOrigin: 'left' }}
+                style={{ scaleX: smoothProgress, transformOrigin: "left" }}
               />
             </div>
             <span className="text-[11px] font-mono text-orange-400 tabular-nums w-8">
@@ -408,11 +449,18 @@ export default function MicroscopeZoomSection() {
 
           <motion.div
             animate={{ y: [0, 5, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
             className="flex flex-col items-center mt-3"
           >
-            <span className="text-[8px] text-neutral-600 tracking-widest mb-1">SCROLL</span>
-            <svg width="14" height="20" viewBox="0 0 14 20" className="text-neutral-600">
+            <span className="text-[8px] text-neutral-600 tracking-widest mb-1">
+              SCROLL
+            </span>
+            <svg
+              width="14"
+              height="20"
+              viewBox="0 0 14 20"
+              className="text-neutral-600"
+            >
               <rect
                 x="1"
                 y="1"
@@ -433,13 +481,13 @@ export default function MicroscopeZoomSection() {
           style={{ opacity: videoOpacity, scale: videoScale }}
           className="absolute inset-0 flex items-center justify-center z-10"
         >
-          <div className="relative w-full h-full flex items-center justify-center">
+          <div className="relative w-full h-full">
             <video
               autoPlay
               loop
               muted
               playsInline
-              className="max-w-[90%] max-h-[90%] object-contain"
+              className="w-full h-full object-cover"
             >
               <source src="/videos/hero-video.mp4" type="video/mp4" />
             </video>
@@ -457,8 +505,7 @@ export default function MicroscopeZoomSection() {
               COMPOUND IDENTIFIED
             </span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light mt-2 text-white">
-              Synaptic Modulator{' '}
-              <span className="gradient-text">NXB-7749</span>
+              Synaptic Modulator <span className="gradient-text">NXB-7749</span>
             </h2>
             <p className="text-neutral-500 text-sm md:text-base mt-3 max-w-xl mx-auto">
               Novel peptide-based compound for targeted neural pathway research
@@ -476,7 +523,7 @@ export default function MicroscopeZoomSection() {
         <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white/5 z-40">
           <motion.div
             className="h-full bg-gradient-to-r from-orange-500 to-red-500"
-            style={{ scaleX: smoothProgress, transformOrigin: 'left' }}
+            style={{ scaleX: smoothProgress, transformOrigin: "left" }}
           />
         </div>
       </div>
@@ -488,20 +535,24 @@ export default function MicroscopeZoomSection() {
 function MicroscopeDataPanel({
   label,
   children,
-  align = 'left',
+  align = "left",
 }: {
   label: string;
   children: React.ReactNode;
-  align?: 'left' | 'right';
+  align?: "left" | "right";
 }) {
   return (
     <div
       className={`glass rounded-lg px-3 py-1.5 min-w-[100px] ${
-        align === 'right' ? 'text-right' : ''
+        align === "right" ? "text-right" : ""
       }`}
     >
-      <span className="text-[8px] text-neutral-600 tracking-wider block">{label}</span>
-      <div className={`flex items-baseline gap-1 ${align === 'right' ? 'justify-end' : ''}`}>
+      <span className="text-[8px] text-neutral-600 tracking-wider block">
+        {label}
+      </span>
+      <div
+        className={`flex items-baseline gap-1 ${align === "right" ? "justify-end" : ""}`}
+      >
         {children}
       </div>
     </div>
@@ -521,7 +572,9 @@ function StatBadge({
   return (
     <div className="glass rounded-lg px-4 py-2">
       <span className="text-[9px] text-neutral-600 block">{label}</span>
-      <span className={`text-base font-light ${highlight ? 'text-orange-400' : 'text-white'}`}>
+      <span
+        className={`text-base font-light ${highlight ? "text-orange-400" : "text-white"}`}
+      >
         {value}
       </span>
     </div>

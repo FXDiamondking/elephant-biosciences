@@ -1,134 +1,355 @@
 "use client";
 
-import { forwardRef } from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, FileText } from "lucide-react";
-import Button from "../ui/Button";
-import Card from "../ui/Card";
-import Badge from "../ui/Badge";
-import MoleculeViewer from "../molecules/MoleculeViewer";
-import ExpandableSection from "../ui/ExpandableSection";
+import {
+  motion,
+  MotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+  useMotionTemplate,
+} from "framer-motion";
+import { forwardRef, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { TOTAL_FRAMES } from "../../lib/imageUtils";
+import DataPanel from "../ui/DataPanel";
 
-// --- MOCK DATA: Replace with actual imports or data ---
-const PRODUCT_INFO = {
-  name: "AdipoClear",
-  formula: "C57H98N16O14",
-  molecularWeight: "1234.56",
-  code: "AC-001",
-  price: "299",
-  quantity: "1mg",
-};
+interface HeroSectionProps {
+  canvasRef: React.RefObject<HTMLCanvasElement>;
+  isImagesLoaded: boolean;
+  currentFrame: number;
+  onProgressChange: (progress: MotionValue<number>) => void;
+  children?: React.ReactNode;
+}
 
-const COA_DATA = {
-  title: "Certificate of Analysis",
-  content: "Purity: >98%, HPLC, MS verified.",
-};
+const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
+  (
+    { canvasRef, isImagesLoaded, currentFrame, onProgressChange, children },
+    ref
+  ) => {
+    const sectionRef = useRef<HTMLElement>(null);
+    const router = useRouter();
 
-const THIRD_PARTY_DATA = {
-  title: "3rd Party Verification",
-  content: "Tested by BioLab Inc. Lot #2026-01.",
-};
-// ------------------------------------------------------
+    // Scroll tracking for zoom animation
+    const { scrollYProgress } = useScroll({
+      target: sectionRef,
+      offset: ["start start", "end end"],
+    });
 
-const HeroSection = forwardRef<HTMLElement>((_, ref) => {
-  return (
-    <section ref={ref} className="min-h-screen flex items-center px-6 md:px-16">
-      <div className="w-full max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-24 items-center py-32">
-        <motion.div
-          initial={{ opacity: 0, y: 60 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col gap-8"
-        >
-          <Badge>
-            <span className="relative w-2 h-2 bg-accent-orange rounded-full">
-              <span className="absolute inset-0 bg-accent-orange rounded-full animate-ping-slow" />
-            </span>
-            Research Grade Peptide
-          </Badge>
+    const smoothProgress = useSpring(scrollYProgress, {
+      stiffness: 20, // Reduced for a more cinematic, slower momentum
+      damping: 30,
+      mass: 0.8, // Lighter mass for subtle reactivity
+      restDelta: 0.001,
+    });
 
-          <div>
-            <h1 className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black leading-[0.95] tracking-tighter bg-gradient-to-br from-white via-white to-accent-orange bg-clip-text text-transparent">
-              {PRODUCT_INFO.name}
+    // Pass progress to parent for frame updates
+    onProgressChange(smoothProgress);
+
+    // Fade out text and UI as zoom progresses
+    const textOpacity = useTransform(smoothProgress, [0, 0.3], [1, 0]);
+    const textY = useTransform(smoothProgress, [0, 0.3], [0, -50]);
+
+    // Child Content Animation
+    // We stay at opacity 1 to ensure a seamless "punch through"
+    // without a black flicker before the page content takes over.
+    const contentOpacity = useTransform(
+      smoothProgress,
+      [0, 0.98, 1],
+      [1, 1, 1]
+    );
+
+    // Scaling the sequence canvas to create a "magnification" effect before the content swap
+    // Increased the peak scale for a more dramatic entrance into the lens
+    const canvasScale = useTransform(
+      smoothProgress,
+      [0, 0.4, 0.7, 0.85, 0.94, 1],
+      [1, 1.2, 1.8, 3.5, 8.5, 15]
+    );
+
+    // Fixed internal content scale until the microscope zoom is "full" (around 0.9)
+    // Then it bursts open and grows to its final fixed size
+    const contentScale = useTransform(
+      smoothProgress,
+      [0, 0.9, 0.96, 1],
+      [0.25, 0.25, 1.2, 1.8]
+    );
+
+    // Using vmin to maintain a perfect circle relative to the smaller screen dimension
+    // The iris is now FIXED size relative to the screen until the zoom is complete
+    const maskSizeValue = useTransform(
+      smoothProgress,
+      [0, 0.9, 0.97, 1],
+      [28, 28, 250, 1000]
+    );
+    const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 50%)`;
+    // Fade out the microscope elements as we punch through
+    // Timing synced with the mask expansion to conceal the "next page" logic
+    const microscopeOpacity = useTransform(
+      smoothProgress,
+      [0.92, 0.985],
+      [1, 0]
+    );
+
+    // Background body animations
+    const backgroundScale = useTransform(smoothProgress, [0, 0.96], [1, 1.6]);
+    const backgroundBlur = useTransform(
+      smoothProgress,
+      [0, 0.5, 0.9],
+      [0, 4, 15]
+    );
+
+    // Dynamic vignette that stays tight while the microscope is "fixed"
+    // Then expands rapidly during the punch-through
+    const vignetteInner = useTransform(
+      smoothProgress,
+      [0, 0.9, 0.96, 1],
+      [18, 18, 65, 100]
+    );
+    const vignetteOuter = useTransform(
+      smoothProgress,
+      [0, 0.9, 0.96, 1],
+      [35, 35, 85, 150]
+    );
+
+    // Slowly increase the "blackness" as we zoom in for a more cinematic feel
+    // But we keep it slightly transparent at the end to avoid a hard black "blink"
+    const vignetteColor1 = useTransform(
+      smoothProgress,
+      [0, 0.85],
+      ["rgba(0,0,0,0.15)", "rgba(0,0,0,0.35)"]
+    );
+    const vignetteColor2 = useTransform(
+      smoothProgress,
+      [0, 0.85],
+      ["rgba(0,0,0,0.4)", "rgba(0,0,0,0.7)"]
+    );
+    const vignetteColor3 = useTransform(
+      smoothProgress,
+      [0, 0.85],
+      ["rgba(0,0,0,0.65)", "rgba(0,0,0,0.95)"]
+    );
+
+    const vignetteOpacity = useTransform(smoothProgress, [0.93, 0.98], [1, 0]);
+    const vignetteGradient = useMotionTemplate`radial-gradient(circle at center, 
+                  transparent ${vignetteInner}%, 
+                  ${vignetteColor1} ${vignetteOuter}%, 
+                  ${vignetteColor2} ${useTransform(
+                    smoothProgress,
+                    [0, 0.95],
+                    [45, 200]
+                  )}%, 
+                  ${vignetteColor3} 100%
+                )`;
+
+    // Microscope UI data
+    const magnification = Math.round(1 + (currentFrame / TOTAL_FRAMES) * 499);
+    const focusDepth = ((currentFrame / TOTAL_FRAMES) * 5).toFixed(2);
+    const frameNumber = (currentFrame + 1).toString().padStart(4, "0");
+
+    return (
+      <section
+        ref={sectionRef}
+        className="relative"
+        style={{
+          height: "800vh", // Further extended to make the scroll speed feel more natural and smooth
+          backgroundColor: "#0a0a0b", // Match the page background to prevent black flicker
+        }}
+      >
+        <div className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden">
+          {/* Background Microscope Body - scales up as we zoom in */}
+          <motion.div
+            className="absolute inset-0 z-0"
+            style={{
+              background:
+                "url('/images/base.jpg') center center / cover no-repeat",
+              scale: backgroundScale,
+              filter: useMotionTemplate`blur(${backgroundBlur}px)`,
+              opacity: microscopeOpacity, // Dissolves as iris opens
+            }}
+          />
+
+          {/* Full Screen Canvas background - also scales for depth */}
+          <motion.div
+            className="absolute inset-0 z-[1]"
+            style={{
+              scale: canvasScale,
+              opacity: microscopeOpacity, // Dissolves as iris opens
+            }}
+          >
+            <canvas
+              ref={canvasRef}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+              }}
+            />
+          </motion.div>
+
+          {/* Global Darkener - dims the microscope body as we zoom into the lens */}
+          <motion.div
+            className="absolute inset-0 pointer-events-none z-[2]"
+            style={{
+              backgroundColor: "#0a0a0b",
+              opacity: useTransform(
+                smoothProgress,
+                [0, 0.85, 0.94],
+                [0, 0.5, 0]
+              ),
+            }}
+          />
+
+          {/* Child content revealed via microscope */}
+          <motion.div
+            className="absolute inset-0 z-[5] overflow-hidden w-full h-full"
+            style={{
+              opacity: contentOpacity,
+              clipPath: maskPercentage,
+              scale: contentScale,
+              transformOrigin: "center center",
+            }}
+          >
+            {children}
+          </motion.div>
+
+          {/* Microscope UI Overlay */}
+          <motion.div
+            className="absolute inset-0 z-20 pointer-events-none"
+            style={{
+              opacity: useTransform(
+                smoothProgress,
+                [0, 0.1, 0.9, 0.97],
+                [0, 1, 1, 0]
+              ),
+            }}
+          >
+            {/* Dynamic Vignette - expands with the zoom */}
+            <motion.div
+              className="absolute inset-0"
+              style={{
+                background: vignetteGradient,
+                opacity: vignetteOpacity,
+              }}
+            />
+
+            {/* Data Panels */}
+            <div className="absolute top-6 left-6 flex gap-3">
+              <DataPanel
+                label="MAGNIFICATION"
+                value={`${magnification}×`}
+                accent
+              />
+              <DataPanel label="FOCUS DEPTH" value={focusDepth} suffix="μm" />
+            </div>
+            <div className="absolute bottom-6 right-6 flex gap-3">
+              <DataPanel label="FRAME" value={frameNumber} align="right" />
+              <DataPanel
+                label="PROGRESS"
+                value={`${Math.round((currentFrame / TOTAL_FRAMES) * 100)}%`}
+                align="right"
+              />
+            </div>
+          </motion.div>
+
+          {/* Left Content - "We are precision" */}
+          <motion.div
+            className="absolute left-8 md:left-20 top-1/4 -translate-y-1/2 max-w-md z-10"
+            style={{ opacity: textOpacity, y: textY }}
+          >
+            <h1 className="font-bold mb-8">
+              <div className="text-5xl md:text-7xl leading-tight text-[#8C2224] drop-shadow-lg">
+                We are
+              </div>
+              <div className="text-5xl md:text-7xl leading-tight text-[#8C2224] drop-shadow-lg">
+                precision
+              </div>
             </h1>
-            <p className="font-mono text-sm text-text-muted tracking-wider mt-2">
-              {PRODUCT_INFO.formula} · MW: {PRODUCT_INFO.molecularWeight} ·{" "}
-              {PRODUCT_INFO.code}
-            </p>
-          </div>
 
-          <p className="text-base md:text-lg text-text-secondary leading-relaxed max-w-lg">
-            A revolutionary{" "}
-            <strong className="text-white font-semibold">
-              synthetic peptidomimetic
-            </strong>{" "}
-            designed to target and ablate blood vessels feeding white adipose
-            tissue. Engineered for{" "}
-            <strong className="text-white font-semibold">
-              precision metabolic research
-            </strong>
-            .
-          </p>
+            <div className="space-y-6">
+              <h2 className="text-xl md:text-2xl font-light text-[#8C2224] drop-shadow-lg">
+                Your
+                <br />
+                gateway to
+                <br />
+                discovery
+              </h2>
 
-          <div className="flex items-end gap-6 py-8 border-y border-border">
-            <div className="text-5xl md:text-6xl font-black tracking-tight">
-              <span className="text-2xl md:text-3xl text-accent-red font-bold">
-                $
-              </span>
-              <span className="bg-gradient-to-b from-white to-gray-300 bg-clip-text text-transparent">
-                {PRODUCT_INFO.price}
-              </span>
-            </div>
-            <div className="pb-2">
-              <p className="text-text-muted text-sm">
-                per {PRODUCT_INFO.quantity} vial
-              </p>
-              <p className="text-green-500 text-xs flex items-center gap-2 mt-1">
-                <span className="w-1.5 h-1.5 bg-green-500 rounded-full" />
-                In Stock — Ships 24h
+              <div className="w-12 h-0.5 bg-[#8C2224]"></div>
+
+              <p className="text-[#8C2224] text-sm md:text-base leading-relaxed opacity-95 drop-shadow-lg">
+                Every compound is engineered with unparalleled
+                <br />
+                accuracy and research integrity — so you can focus on
+                <br />
+                breakthrough discoveries, while we ensure
+                <br />
+                molecular perfection.
               </p>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="flex flex-wrap gap-4 mt-2">
-            <Button variant="primary" className="interactive">
-              <span>Place Order</span>
-              <ArrowRight className="w-5 h-5" />
-            </Button>
-            <Button variant="secondary" className="interactive">
-              <FileText className="w-5 h-5" />
-              View COA
-            </Button>
-          </div>
-        </motion.div>
+          {/* Right Content - "We are innovation" */}
+          <motion.div
+            className="absolute right-8 md:right-20 top-1/2 -translate-y-1/2 max-w-md z-10 text-right"
+            style={{ opacity: textOpacity, y: textY }}
+          >
+            <h1 className="font-bold">
+              <div className="text-5xl md:text-7xl leading-tight text-[#8C2224] drop-shadow-lg">
+                We are
+              </div>
+              <div className="text-5xl md:text-7xl leading-tight text-[#8C2224] drop-shadow-lg">
+                innovation
+              </div>
+            </h1>
+          </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 60, x: 40 }}
-          animate={{ opacity: 1, y: 0, x: 0 }}
-          transition={{ duration: 1.2, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <Card>
-            <div className="flex justify-between items-center mb-6">
-              <span className="text-xs font-bold uppercase tracking-widest text-text-secondary">
-                Molecular Structure
-              </span>
-              <span className="font-mono text-xs bg-green-500/10 text-green-500 px-4 py-1.5 rounded-full border border-green-500/30 flex items-center gap-2">
-                <span>✓</span> Verified
-              </span>
+          {/* Bottom CTA */}
+          {/* <motion.div
+            className="absolute bottom-20 left-1/2 -translate-x-1/2 flex items-center gap-4 z-10"
+            style={{ opacity: textOpacity }}
+          >
+            <button
+              onClick={() => router.push("/products")}
+              style={{
+                padding: "12px 24px",
+                background: "#8C2224",
+                border: "none",
+                borderRadius: "100px",
+                color: "#fff",
+                fontSize: "15px",
+                fontWeight: 700,
+                cursor: "pointer",
+                boxShadow: "0 4px 20px rgba(140, 34, 36, 0.15)",
+                transition: "transform 0.3s, box-shadow 0.3s",
+                letterSpacing: 0.5,
+              }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.transform = "scale(1.05)")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.transform = "scale(1)")
+              }
+            >
+              Explore Products
+            </button>
+          </motion.div> */}
+
+          {/* Scroll Indicator */}
+          <motion.div
+            className="absolute bottom-20 right-8 flex items-center gap-32 text-[#8C2224] text-sm drop-shadow-lg"
+            style={{ opacity: textOpacity }}
+          >
+            <div className="flex items-center gap-2">
+              <span className="tracking-widest">SCROLL DOWN</span>
+              <div className="w-px h-12 bg-[#8C2224]/50"></div>
             </div>
-
-            <MoleculeViewer />
-
-            <div className="mt-6 space-y-0">
-              <ExpandableSection data={COA_DATA} />
-              <ExpandableSection data={THIRD_PARTY_DATA} />
-            </div>
-          </Card>
-        </motion.div>
-      </div>
-    </section>
-  );
-});
+            <span className="tracking-wider">TO BEGIN EXPLORATION</span>
+          </motion.div>
+        </div>
+      </section>
+    );
+  }
+);
 
 HeroSection.displayName = "HeroSection";
 

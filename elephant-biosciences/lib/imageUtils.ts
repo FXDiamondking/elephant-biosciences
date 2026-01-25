@@ -1,15 +1,15 @@
 // src/lib/imageUtils.ts
 
-export const TOTAL_FRAMES = 120;
+export const TOTAL_FRAMES = 150;
 
 /**
- * Generate microscope image paths (0001 to 0120)
+ * Generate microscope image paths (0001 to 0150)
  */
 export const generateImagePaths = () => {
   const images: string[] = [];
   for (let i = 1; i <= TOTAL_FRAMES; i++) {
     const paddedNumber = i.toString().padStart(4, "0");
-    images.push(`/images/${paddedNumber}_converted.avif`);
+    images.push(`/images2/${paddedNumber}_converted.avif`);
   }
   return images;
 };

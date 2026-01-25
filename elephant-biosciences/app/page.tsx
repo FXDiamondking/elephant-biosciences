@@ -2,22 +2,26 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
-import { AnimatePresence, MotionValue } from "framer-motion";
+import Image from "next/image";
+import {
+  motion,
+  AnimatePresence,
+  MotionValue,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import NavigationBar from "../components/sections/NavigationBar";
 import LoadingSection from "../components/sections/LoadingSection";
-import WindowZoomSection from "../components/sections/WindowZoomSection";
-import MicroscopeSequenceSection from "../components/sections/MicroscopeSequenceSection";
-import BacteriaSection from "../components/sections/BacteriaSection";
-import ProductHeroSection from "../components/sections/ProductHeroSection";
-import TechnicalSpecs from "../components/sections/TechnicalSpecs";
-import StatsOverviewSection from "../components/sections/StatsOverviewSection";
-import FeaturesSection from "../components/sections/FeaturesSection";
-import FooterSection from "../components/sections/FooterSection";
+import HeroSection from "../components/sections/HeroSection";
 import {
   loadMicroscopeImages,
   renderFrameToCanvas,
   TOTAL_FRAMES,
 } from "../lib/imageUtils";
+import AboutBrandGrid from "../components/sections/AboutBrandGrid";
+import AboutSection from "../components/sections/AboutSection";
+import HomePage from "./home/page";
+import { div } from "framer-motion/client";
 
 export default function Home() {
   // Refs
@@ -27,16 +31,49 @@ export default function Home() {
   const rafRef = useRef<number>();
 
   // States
-  const [scrollY, setScrollY] = useState(0);
-  const [mouseX, setMouseX] = useState(0);
-  const [mouseY, setMouseY] = useState(0);
+  const [scrollY, setScrollYState] = useState(0);
   const [windowHeight, setWindowHeight] = useState(1000);
-  const [techSpecsVisible, setTechSpecsVisible] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [isImagesLoaded, setIsImagesLoaded] = useState(false);
   const [currentFrame, setCurrentFrame] = useState(0);
   const [microscopeProgress, setMicroscopeProgress] =
     useState<MotionValue<number> | null>(null);
+
+  const { scrollYProgress: totalProgress } = useScroll();
+
+  // Opacity for the internal title (revealed via mask)
+  // Vanishes as the persistent title fades in for a "handoff" effect exactly at the lens punch-through
+  // Slightly adjusted thresholds to account for the longer scroll section (800vh)
+  const internalTitleOpacity = useTransform(
+    totalProgress,
+    [0.65, 0.68],
+    [1, 0]
+  );
+
+  // Persistent Title Animation (Moves to top after zoom)
+  // Starts appearing exactly when the internal one begins its burst growth
+  const titleY = useTransform(
+    totalProgress,
+    [0.65, 0.72, 0.8],
+    ["45vh", "45vh", "24px"]
+  );
+  const titleScale = useTransform(
+    totalProgress,
+    [0.65, 0.72, 0.8],
+    [0.25, 1.2, 0.45]
+  );
+  const titleOpacity = useTransform(
+    totalProgress,
+    [0.64, 0.655, 0.98, 1],
+    [0, 1, 1, 0]
+  );
+
+  // Background Video Animation (Reveals as we zoom)
+  const videoOpacity = useTransform(
+    totalProgress,
+    [0.55, 0.68], // Fully visible by the time the iris opens
+    [0, 1]
+  );
 
   // Preload microscope images
   useEffect(() => {
@@ -94,8 +131,11 @@ export default function Home() {
 
     const unsubscribe = microscopeProgress.on("change", (latest) => {
       if (!isImagesLoaded) return;
+      // Adjusted power curve for a more fluid frame progression
+      // 2.0 provides a balanced acceleration that feels less "jerky" than higher powers
+      const easedProgress = Math.pow(latest, 2.0);
       const newFrame = Math.min(
-        Math.floor(latest * TOTAL_FRAMES),
+        Math.floor(easedProgress * TOTAL_FRAMES),
         TOTAL_FRAMES - 1
       );
       frameRef.current = Math.max(0, newFrame);
@@ -108,9 +148,7 @@ export default function Home() {
   // General scroll handling
   useEffect(() => {
     const handleScroll = () => {
-      setScrollY(window.scrollY);
-      const techSpecsThreshold = window.innerHeight * 12;
-      setTechSpecsVisible(window.scrollY > techSpecsThreshold);
+      setScrollYState(window.scrollY);
     };
 
     const handleResize = () => {
@@ -129,21 +167,10 @@ export default function Home() {
     };
   }, []);
 
-  // Mouse tracking for bacteria scene
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMouseX((e.clientX / window.innerWidth) * 2 - 1);
-      setMouseY(-(e.clientY / window.innerHeight) * 2 + 1);
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
-  const totalScrollProgress = scrollY / (windowHeight * 16);
+  const totalScrollProgress = scrollY / (windowHeight * 9);
 
   return (
-    <div style={{ minHeight: "1800vh", backgroundColor: "#000" }}>
+    <div style={{ minHeight: "1100vh", backgroundColor: "#0a0a0b" }}>
       {/* Loading Screen */}
       <AnimatePresence>
         {!isImagesLoaded && (
@@ -179,82 +206,95 @@ export default function Home() {
         }}
       />
 
-      {/* Navigation */}
-      <NavigationBar scrollY={scrollY} isImagesLoaded={isImagesLoaded} />
-
-      {/* Phase 1: Airplane Window Zoom
-      <WindowZoomSection
-        canvasRef={canvasRef}
-        isImagesLoaded={isImagesLoaded}
-      /> */}
-
-      {/* Phase 2: Microscope Frame Sequence */}
-      {/* <MicroscopeSequenceSection
-        canvasRef={canvasRef}
-        isImagesLoaded={isImagesLoaded}
-        currentFrame={currentFrame}
-        onProgressChange={(progress: MotionValue<number>) =>
-          setMicroscopeProgress(progress)
-        }
-      /> */}
-
-      <MicroscopeSequenceSection
-        canvasRef={canvasRef}
-        isImagesLoaded={isImagesLoaded}
-        currentFrame={currentFrame}
-        onProgressChange={(progress: MotionValue<number>) =>
-          setMicroscopeProgress(progress)
-        }
-        canvasStyle={{
-          width: "70vw",
-          height: "70vw",
-          maxWidth: 800,
-          maxHeight: 600,
-          minWidth: 320,
-          minHeight: 240,
+      {/* Persistent Brand Title */}
+      {/* Persistent Brand Title */}
+      <motion.div
+        className="fixed left-0 right-0 z-[100] flex flex-col items-center pointer-events-none"
+        style={{
+          top: "0",
+          y: titleY,
+          scale: titleScale,
+          opacity: titleOpacity,
+          transformOrigin: "center center",
         }}
+      >
+        <h1 className="text-white text-sm md:text-2xl lg:text-3xl font-light tracking-[0.2em] whitespace-nowrap">
+          Elephant Biosciences
+        </h1>
+        <div className="w-12 h-[1px] bg-white/30 mt-2" />
+      </motion.div>
+
+      {/* Navigation */}
+      <NavigationBar
+        scrollY={scrollY}
+        isImagesLoaded={isImagesLoaded}
+        transparent={scrollY > windowHeight * 4}
       />
 
-      {/* <Hero /> */}
-      {/* <AboutSection /> */}
-      {/* <AboutBrandGrid /> */}
+      {/* Microscope Zoom - Reveals Full Content through its lens */}
+      <HeroSection
+        canvasRef={canvasRef}
+        isImagesLoaded={isImagesLoaded}
+        currentFrame={currentFrame}
+        onProgressChange={(progress: MotionValue<number>) =>
+          setMicroscopeProgress(progress)
+        }
+      >
+        <HomePage titleOpacity={internalTitleOpacity} />
+      </HeroSection>
 
-      {/* Bottom Video Section */}
-      {/* <section className="relative w-full h-screen overflow-hidden">
-        <video
+      {/* Persist video across remaining sections */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <motion.video
           autoPlay
           loop
           muted
           playsInline
           className="absolute top-0 left-0 w-full h-full object-cover"
+          style={{
+            opacity: videoOpacity,
+          }}
         >
-          <source src="/videos/Bottle.mp4" type="video/mp4" />
-        </video>
-      </section> */}
+          <source src="/videos/movement.mp4" type="video/mp4" />
+        </motion.video>
+      </div>
 
-      {/* Phase 3: Bacteria 3D Scene */}
-      {/* {microscopeProgress && (
-        <BacteriaSection
-          mouseX={mouseX}
-          mouseY={mouseY}
-          microscopeProgress={microscopeProgress}
-        />
-      )} */}
+      <AboutSection />
+      <AboutBrandGrid />
 
-      {/* Product Hero Section */}
-      {/* <ProductHeroSection /> */}
-
-      {/* Technical Specifications */}
-      {/* <TechnicalSpecs isVisible={techSpecsVisible} /> */}
-
-      {/* Stats Overview */}
-      {/* <StatsOverviewSection /> */}
-
-      {/* Features Section */}
-      {/* <FeaturesSection /> */}
-
-      {/* Footer */}
-      {/* <FooterSection /> */}
+      {/* Fixed Explore Products Button */}
+      <div
+        style={{
+          position: "fixed",
+          left: "50%",
+          bottom: "40px",
+          transform: "translateX(-50%)",
+          zIndex: 10001,
+        }}
+      >
+        <button
+          onClick={() => (window.location.href = "/products")}
+          style={{
+            padding: "12px 24px",
+            background: "#8C2224",
+            border: "none",
+            borderRadius: "100px",
+            color: "#fff",
+            fontSize: "15px",
+            fontWeight: 700,
+            cursor: "pointer",
+            boxShadow: "0 4px 20px rgba(140, 34, 36, 0.15)",
+            transition: "transform 0.3s, box-shadow 0.3s",
+            letterSpacing: 0.5,
+          }}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.transform = "scale(1.05)")
+          }
+          onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+        >
+          Explore Products
+        </button>
+      </div>
     </div>
   );
 }
