@@ -80,7 +80,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
     const maskSizeValue = useTransform(
       smoothProgress,
       [0, 0.9, 0.97, 1],
-      [9, 9, 40, 40]
+      [9, 9, 150, 150]
     );
     const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 67.5%)`;
 
@@ -153,8 +153,8 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
         ref={sectionRef}
         className="relative"
         style={{
-          height: "800vh", // Further extended to make the scroll speed feel more natural and smooth
-          backgroundColor: "#0a0a0b", // Match the page background to prevent black flicker
+          height: "400vh", // Further extended to make the scroll speed feel more natural and smooth
+          backgroundColor: "transparent", // Enable background video reveal
         }}
       >
         <div className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden">

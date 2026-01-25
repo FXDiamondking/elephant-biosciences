@@ -61,7 +61,7 @@ export default function AboutSection() {
   }, []);
 
   return (
-    <section className="relative min-h-screen w-full flex items-center">
+    <section className="relative min-h-screen w-full flex items-center bg-transparent">
       <div
         ref={sectionRef}
         className="relative z-10 max-w-7xl mx-auto px-6 py-20"

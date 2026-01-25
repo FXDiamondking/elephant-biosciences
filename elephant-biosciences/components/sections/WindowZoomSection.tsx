@@ -60,7 +60,7 @@ export default function WindowZoomSection({
           height: "100vh",
           width: "100%",
           overflow: "hidden",
-          backgroundColor: "#000",
+          backgroundColor: "transparent",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

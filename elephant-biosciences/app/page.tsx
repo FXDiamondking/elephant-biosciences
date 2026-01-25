@@ -21,7 +21,6 @@ import {
 import AboutBrandGrid from "../components/sections/AboutBrandGrid";
 import AboutSection from "../components/sections/AboutSection";
 import HomePage from "./home/page";
-import { div } from "framer-motion/client";
 
 export default function Home() {
   // Refs
@@ -43,10 +42,10 @@ export default function Home() {
 
   // Opacity for the internal title (revealed via mask)
   // Vanishes as the persistent title fades in for a "handoff" effect exactly at the lens punch-through
-  // Slightly adjusted thresholds to account for the longer scroll section (800vh)
+  // Adjusted thresholds to match the 400vh HeroSection (approx 0.36 of 1100vh total)
   const internalTitleOpacity = useTransform(
     totalProgress,
-    [0.65, 0.68],
+    [0.32, 0.38],
     [1, 0]
   );
 
@@ -54,24 +53,24 @@ export default function Home() {
   // Starts appearing exactly when the internal one begins its burst growth
   const titleY = useTransform(
     totalProgress,
-    [0.65, 0.72, 0.8],
+    [0.32, 0.45, 0.55],
     ["67.5vh", "67.5vh", "24px"]
   );
   const titleScale = useTransform(
     totalProgress,
-    [0.65, 0.72, 0.8],
+    [0.32, 0.45, 0.55],
     [0.25, 1.2, 0.45]
   );
   const titleOpacity = useTransform(
     totalProgress,
-    [0.64, 0.655, 0.98, 1],
+    [0.31, 0.35, 0.98, 1],
     [0, 1, 1, 0]
   );
 
   // Background Video Animation (Reveals as we zoom)
   const videoOpacity = useTransform(
     totalProgress,
-    [0.55, 0.68], // Fully visible by the time the iris opens
+    [0.3, 0.38], // Fully visible by the time the iris opens
     [0, 1]
   );
 
@@ -170,7 +169,7 @@ export default function Home() {
   const totalScrollProgress = scrollY / (windowHeight * 9);
 
   return (
-    <div style={{ minHeight: "1100vh", backgroundColor: "#0a0a0b" }}>
+    <div style={{ minHeight: "1100vh" }} className="bg-transparent">
       {/* Loading Screen */}
       <AnimatePresence>
         {!isImagesLoaded && (
@@ -206,24 +205,6 @@ export default function Home() {
         }}
       />
 
-      {/* Persistent Brand Title */}
-      {/* Persistent Brand Title */}
-      <motion.div
-        className="fixed left-0 right-0 z-[100] flex flex-col items-center pointer-events-none"
-        style={{
-          top: "0",
-          y: titleY,
-          scale: titleScale,
-          opacity: titleOpacity,
-          transformOrigin: "center center",
-        }}
-      >
-        <h1 className="text-white text-sm md:text-2xl lg:text-3xl font-light tracking-[0.2em] whitespace-nowrap">
-          Elephant Biosciences
-        </h1>
-        <div className="w-12 h-[1px] bg-white/30 mt-2" />
-      </motion.div>
-
       {/* Navigation */}
       <NavigationBar
         scrollY={scrollY}
@@ -240,7 +221,11 @@ export default function Home() {
           setMicroscopeProgress(progress)
         }
       >
-        <HomePage titleOpacity={internalTitleOpacity} />
+        <HomePage
+          titleOpacity={internalTitleOpacity}
+          showVideo={false}
+          showSections={false}
+        />
       </HeroSection>
 
       {/* Persist video across remaining sections */}
@@ -259,8 +244,10 @@ export default function Home() {
         </motion.video>
       </div>
 
-      <AboutSection />
-      <AboutBrandGrid />
+      <div className="relative z-10">
+        <AboutSection />
+        <AboutBrandGrid />
+      </div>
 
       {/* Fixed Explore Products Button */}
       <div
