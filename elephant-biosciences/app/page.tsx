@@ -22,6 +22,7 @@ import AboutBrandGrid from "../components/sections/AboutBrandGrid";
 import AboutSection from "../components/sections/AboutSection";
 import HomePage from "./home/page";
 import { div } from "framer-motion/client";
+import HeroProduct from "../components/products/HeroProduct";
 
 export default function Home() {
   // Refs
@@ -291,10 +292,12 @@ export default function Home() {
             (e.currentTarget.style.transform = "scale(1.05)")
           }
           onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-        >
+          >
           Explore Products
         </button>
       </div>
+
+      
     </div>
   );
 }
