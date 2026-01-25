@@ -21,11 +21,6 @@ import {
 import AboutBrandGrid from "../components/sections/AboutBrandGrid";
 import AboutSection from "../components/sections/AboutSection";
 import HomePage from "./home/page";
-<<<<<<< HEAD
-=======
-import { div } from "framer-motion/client";
-import HeroProduct from "../components/products/HeroProduct";
->>>>>>> 0cca8c49ae5bbcf1b8f63b1d49c97649e5fdf7ac
 
 export default function Home() {
   // Refs

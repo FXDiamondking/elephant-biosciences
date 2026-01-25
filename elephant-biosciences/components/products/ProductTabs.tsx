@@ -22,7 +22,7 @@ export default function ProductTabs({ product }: { product: Product }) {
     : "";
 
   return (
-    <section className="relative bg-[#dedada] py-14 mt-4">
+    <section className="relative bg-[#dedada] py-14">
       <div className="max-w-[1400px] mx-auto px-6">
 
         {/* TAB HEADER */}
