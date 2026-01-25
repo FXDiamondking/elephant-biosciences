@@ -1,10 +1,48 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import NavigationBar from "components/sections/NavigationBar";
 
 export default function ProductPage() {
+  // Drag-to-scroll for category row
+  const categoryRowRef = useRef(null);
+  const isDownRef = useRef(false);
+  const startXRef = useRef(0);
+  const scrollLeftRef = useRef(0);
+
+  const handleMouseDown = (e) => {
+    isDownRef.current = true;
+    if (categoryRowRef.current) {
+      categoryRowRef.current.classList.add("cursor-grabbing");
+      startXRef.current = e.pageX - categoryRowRef.current.offsetLeft;
+      scrollLeftRef.current = categoryRowRef.current.scrollLeft;
+    }
+  };
+
+  const handleMouseLeave = () => {
+    isDownRef.current = false;
+    if (categoryRowRef.current) {
+      categoryRowRef.current.classList.remove("cursor-grabbing");
+    }
+  };
+
+  const handleMouseUp = () => {
+    isDownRef.current = false;
+    if (categoryRowRef.current) {
+      categoryRowRef.current.classList.remove("cursor-grabbing");
+    }
+  };
+
+  const handleMouseMove = (e) => {
+    if (!isDownRef.current || !categoryRowRef.current) return;
+    e.preventDefault();
+    const x = e.pageX - categoryRowRef.current.offsetLeft;
+    const walk = (x - startXRef.current) * 1.5;
+    categoryRowRef.current.scrollLeft = scrollLeftRef.current - walk;
+  };
+
   const categories = [
+    "All Peptides",
     "Peptide Capsules",
     "Peptide Blends",
     "IGF-1 Proteins",
@@ -61,116 +99,162 @@ export default function ProductPage() {
     },
   ];
 
-  const scrollY = 0;
+  // Track scroll position
+  const [scrollY, setScrollY] = useState(0);
   const isImagesLoaded = true;
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrollY(window.scrollY);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
-    <div className="min-h-screen bg-black text-white py-12 px-4">
-      <NavigationBar scrollY={scrollY} isImagesLoaded={isImagesLoaded} />
+    <div className="min-h-screen bg-black text-white py-12 px-4 relative overflow-hidden">
+      {/* Background Video */}
+      <video
+        className="fixed top-0 left-0 w-full h-full object-cover z-0"
+        src="/videos/mov1.mp4"
+        autoPlay
+        loop
+        muted
+        playsInline
+        style={{
+          pointerEvents: "none",
+        }}
+      />
+      {/* Overlay for readability */}
+      <div className="fixed top-0 left-0 w-full h-full bg-black/60 z-10 pointer-events-none" />
 
-      {/* Spacing after Navigation Bar */}
-      <div style={{ height: "80px" }} />
+      {/* All content above the video */}
+      <div className="relative z-20">
+        {/* <div className="hidden md:block">
+          <NavigationBar scrollY={scrollY} isImagesLoaded={isImagesLoaded} />
+        </div> */}
 
-      <div className="max-w-7xl mx-auto">
-        {/* Category Filter Buttons */}
-        <div className="flex flex-wrap gap-4 mb-12">
-          {categories.map((category, index) => (
-            <button
-              key={index}
-              className={`px-6 py-2.5 rounded border-2 transition-all duration-300 ${
-                index === 0
-                  ? "bg-white text-black border-white"
-                  : "bg-transparent text-white border-white hover:bg-white hover:text-black"
-              }`}
-            >
-              {category}
-            </button>
-          ))}
+        {/* Fade NavigationBar out as user scrolls down */}
+        <div
+          style={{
+            transition: "opacity 0.7s cubic-bezier(.4,0,.2,1)",
+            opacity:
+              scrollY < 40 ? 1 : scrollY < 120 ? 1 - (scrollY - 40) / 80 : 0,
+            pointerEvents: scrollY < 120 ? "auto" : "none",
+          }}
+        >
+          <NavigationBar scrollY={scrollY} isImagesLoaded={isImagesLoaded} />
         </div>
 
-        {/* Section Title */}
-        <h2 className="text-3xl font-semibold mb-8">All Peptides</h2>
+        {/* Spacing after Navigation Bar */}
+        {/* <div className="hidden md:block" style={{ height: "80px" }} /> */}
+        <div style={{ height: "80px" }} />
 
-        {/* Products Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((product, index) => (
-            <div
-              key={index}
-              className="group relative rounded-3xl overflow-hidden transition-all duration-500 hover:scale-105"
-              style={{
-                background: "rgba(255, 255, 255, 0.03)",
-                backdropFilter: "blur(10px)",
-                border: "1px solid rgba(255, 255, 255, 0.1)",
-                boxShadow: "0 8px 32px 0 rgba(0, 0, 0, 0.37)",
-              }}
-            >
-              {/* Glass shimmer effect on hover */}
+        <div className="max-w-7xl mx-auto">
+          {/* Category Filter Buttons */}
+          <div
+            ref={categoryRowRef}
+            className="flex flex-nowrap gap-4 mb-12 overflow-x-auto scrollbar-hide whitespace-nowrap cursor-grab"
+            onMouseDown={handleMouseDown}
+            onMouseLeave={handleMouseLeave}
+            onMouseUp={handleMouseUp}
+            onMouseMove={handleMouseMove}
+            style={{ userSelect: "none" }}
+          >
+            {categories.map((category, index) => (
+              <button
+                key={index}
+                className={`px-6 py-2.5 rounded border-2 transition-all duration-300 ${
+                  index === 0
+                    ? "bg-white text-black border-white"
+                    : "bg-transparent text-white border-white hover:bg-white hover:text-black"
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+
+          {/* Section Title */}
+          <h2 className="text-3xl font-semibold mb-8">All Peptides</h2>
+
+          {/* Products Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {products.map((product, index) => (
               <div
-                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                style={{
-                  background:
-                    "linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%, rgba(255, 255, 255, 0.05) 100%)",
-                }}
-              />
-
-              {/* Product Media */}
-              <div className="bg-gradient-to-b from-black to-zinc-900 p-8 flex items-center justify-center h-80 relative">
-                <div className="relative w-48 h-64 flex items-center justify-center">
-                  {product.video ? (
-                    <video
-                      src={product.video}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      controls={false}
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "contain",
-                        display: "block",
-                      }}
-                    />
-                  ) : (
-                    <Image
-                      src={product.image}
-                      alt={product.name}
-                      fill
-                      className="object-contain"
-                    />
-                  )}
-                </div>
-              </div>
-
-              {/* Product Info */}
-              <div
-                className="p-6 text-center relative z-10"
+                key={index}
+                className="group relative rounded-3xl overflow-hidden transition-all duration-500 hover:scale-105"
                 style={{
                   background: "rgba(255, 255, 255, 0.03)",
                   backdropFilter: "blur(10px)",
-                  border: "1px solid rgba(255, 255, 255, 0.1)",
                   boxShadow: "0 8px 32px 0 rgba(0, 0, 0, 0.37)",
                 }}
               >
-                <h3 className="text-xl font-medium mb-1 text-white">
-                  {product.name}
-                </h3>
-                <p className="text-gray-400 mb-6">{product.subtitle}</p>
-
-                {/* Request Price Button with Glass Effect (CSS only) */}
-                <button
-                  className="w-full text-white font-medium py-3 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-white/20 glass-btn"
+                {/* Glass shimmer effect on hover */}
+                <div
+                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
                   style={{
-                    background: "rgba(255, 255, 255, 0.15)",
-                    backdropFilter: "blur(10px)",
-                    border: "1px solid rgba(255, 255, 255, 0.2)",
+                    background:
+                      "linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%, rgba(255, 255, 255, 0.05) 100%)",
                   }}
+                />
+
+                {/* Product Media */}
+                <div className="p-4 sm:p-6 md:p-8 flex items-center justify-center h-60 sm:h-72 md:h-80 relative">
+                  <div className="relative w-32 h-44 sm:w-40 sm:h-56 md:w-48 md:h-64 flex items-center justify-center">
+                    {product.video ? (
+                      <video
+                        src={product.video}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls={false}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "contain",
+                          display: "block",
+                        }}
+                      />
+                    ) : (
+                      <Image
+                        src={product.image}
+                        alt={product.name}
+                        fill
+                        className="object-contain"
+                      />
+                    )}
+                  </div>
+                </div>
+
+                {/* Product Info */}
+                <div
+                  className="p-4 sm:p-6 text-center relative z-10"
+                  style={{}}
                 >
-                  View Product
-                </button>
+                  <h3 className="text-lg sm:text-xl font-medium mb-1 text-white">
+                    {product.name}
+                  </h3>
+                  <p className="text-gray-400 mb-4 sm:mb-6">
+                    {product.subtitle}
+                  </p>
+
+                  {/* Request Price Button with Glass Effect (CSS only) */}
+                  <button
+                    className="w-full text-white font-medium py-2 sm:py-3 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-white/20 glass-btn text-sm sm:text-base"
+                    style={{
+                      background: "rgba(255, 255, 255, 0.15)",
+                      backdropFilter: "blur(10px)",
+                      border: "1px solid rgba(255, 255, 255, 0.2)",
+                    }}
+                  >
+                    View Product
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </div>
