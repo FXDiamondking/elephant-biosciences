@@ -231,6 +231,35 @@ export default function Home() {
       >
         <AboutSection />
         <AboutBrandGrid />
+        <div className="relative w-full max-w-7xl mx-auto px-6 pb-24 flex justify-center">
+          <Image
+            src="/Bottle12.svg"
+            alt="Elephant Biosciences Product"
+            width={800}
+            height={800}
+            className="w-full max-w-4xl h-auto"
+          />
+        </div>
+        <div className="relative w-full max-w-7xl mx-auto px-6 pb-24 flex justify-center">
+          <div className="flex flex-col w-full max-w-4xl">
+            <Image
+              src="/Truck2.svg"
+              alt="Delivery Truck"
+              width={800}
+              height={400}
+              className="w-full h-auto align-bottom !mb-0"
+              style={{ marginBottom: 0, paddingBottom: 0, display: "block" }}
+            />
+            <Image
+              src="/Shadow.svg"
+              alt="Truck Shadow"
+              width={800}
+              height={100}
+              className="w-full h-auto align-top !mt-0"
+              style={{ marginTop: 0, paddingTop: 0, display: "block" }}
+            />
+          </div>
+        </div>
       </motion.div>
 
       {/* Fixed Explore Products Button */}

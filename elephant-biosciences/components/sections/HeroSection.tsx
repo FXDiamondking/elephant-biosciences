@@ -156,18 +156,34 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
         }}
       >
         <div className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden">
-          {/* Background Microscope Body - scales up as we zoom in */}
+          {/* Background Microscope Body - now a video, scales up as we zoom in */}
           <motion.div
             className="absolute inset-0 z-0"
             style={{
-              background:
-                "url('/images/base.jpg') center bottom / cover no-repeat",
               scale: backgroundScale,
               filter: useMotionTemplate`blur(${backgroundBlur}px)`,
               opacity: microscopeOpacity, // Dissolves as iris opens
               transformOrigin: "50% 67.5%",
             }}
-          />
+          >
+            <video
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover"
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                position: "absolute",
+                inset: 0,
+                zIndex: -1,
+              }}
+            >
+              <source src="/videos/lab10001-0076.mp4" type="video/mp4" />
+            </video>
+          </motion.div>
 
           {/* Full Screen Canvas background - also scales for depth */}
           <motion.div
