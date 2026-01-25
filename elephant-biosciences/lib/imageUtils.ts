@@ -1,9 +1,9 @@
 // src/lib/imageUtils.ts
 
-export const TOTAL_FRAMES = 120;
+export const TOTAL_FRAMES = 150;
 
 /**
- * Generate microscope image paths (0001 to 0120)
+ * Generate microscope image paths (0001 to 0150)
  */
 export const generateImagePaths = () => {
   const images: string[] = [];

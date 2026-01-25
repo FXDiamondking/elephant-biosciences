@@ -36,8 +36,9 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
     });
 
     const smoothProgress = useSpring(scrollYProgress, {
-      stiffness: 100,
+      stiffness: 20, // Reduced for a more cinematic, slower momentum
       damping: 30,
+      mass: 0.8, // Lighter mass for subtle reactivity
       restDelta: 0.001,
     });
 
@@ -58,50 +59,56 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
     );
 
     // Scaling the sequence canvas to create a "magnification" effect before the content swap
-    // Syncing the scale so the "white bezel" stays aligned with the mask
+    // Increased the peak scale for a more dramatic entrance into the lens
     const canvasScale = useTransform(
       smoothProgress,
-      [0, 0.7, 0.9, 0.97, 1],
-      [1, 1.3, 1.6, 3, 5] // Pushing further to ensure total screen coverage
+      [0, 0.4, 0.7, 0.85, 0.94, 1],
+      [1, 1.2, 1.8, 3.5, 8.5, 15]
     );
 
-    // Exponential scale for that "diving in" realistic zoom feel
-    // Matches the new mask timing to ensure "Elephant Biosciences" remains
-    // perfectly framed within the circle as it expands.
-    // Syncing scale to be ALWAYS larger than the iris to prevent "rectangle edges"
+    // Fixed internal content scale until the microscope zoom is "full" (around 0.9)
+    // Then it bursts open and grows to its final fixed size
     const contentScale = useTransform(
       smoothProgress,
-      [0, 0.4, 0.7, 0.9, 0.95, 1],
-      [0.2, 0.35, 0.65, 1.1, 1.3, 1.5] // Increased scale to swallow edges
+      [0, 0.9, 0.96, 1],
+      [0.25, 0.25, 1.2, 1.8]
     );
 
     // Using vmin to maintain a perfect circle relative to the smaller screen dimension
+    // The iris is now FIXED size relative to the screen until the zoom is complete
     const maskSizeValue = useTransform(
       smoothProgress,
-      [0, 0.3, 0.7, 0.9, 0.97, 0.99, 1],
-      [8.5, 14, 25, 42, 49.5, 150, 500]
+      [0, 0.9, 0.97, 1],
+      [28, 28, 250, 1000]
     );
     const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 50%)`;
-
     // Fade out the microscope elements as we punch through
     // Timing synced with the mask expansion to conceal the "next page" logic
-    const microscopeOpacity = useTransform(smoothProgress, [0.97, 1], [1, 0]);
+    const microscopeOpacity = useTransform(
+      smoothProgress,
+      [0.92, 0.985],
+      [1, 0]
+    );
 
     // Background body animations
-    const backgroundScale = useTransform(smoothProgress, [0, 0.9], [1, 1.5]);
-    const backgroundBlur = useTransform(smoothProgress, [0, 0.8, 1], [0, 2, 5]);
+    const backgroundScale = useTransform(smoothProgress, [0, 0.96], [1, 1.6]);
+    const backgroundBlur = useTransform(
+      smoothProgress,
+      [0, 0.5, 0.9],
+      [0, 4, 15]
+    );
 
-    // Dynamic vignette that expands with the mask to prevent "dark cloud" issue
-    // Adjusted to match the new accelerating mask timing
+    // Dynamic vignette that stays tight while the microscope is "fixed"
+    // Then expands rapidly during the punch-through
     const vignetteInner = useTransform(
       smoothProgress,
-      [0, 0.7, 0.95, 1],
-      [10, 25, 45, 100]
+      [0, 0.9, 0.96, 1],
+      [18, 18, 65, 100]
     );
     const vignetteOuter = useTransform(
       smoothProgress,
-      [0, 0.7, 0.95, 1],
-      [25, 45, 65, 150]
+      [0, 0.9, 0.96, 1],
+      [35, 35, 85, 150]
     );
 
     // Slowly increase the "blackness" as we zoom in for a more cinematic feel
@@ -144,7 +151,8 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
         ref={sectionRef}
         className="relative"
         style={{
-          height: "600vh", // Extended to allow for slow cinematic zoom
+          height: "800vh", // Further extended to make the scroll speed feel more natural and smooth
+          backgroundColor: "#0a0a0b", // Match the page background to prevent black flicker
         }}
       >
         <div className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden">
@@ -185,7 +193,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
               backgroundColor: "#0a0a0b",
               opacity: useTransform(
                 smoothProgress,
-                [0, 0.85, 0.92],
+                [0, 0.85, 0.94],
                 [0, 0.5, 0]
               ),
             }}
@@ -296,7 +304,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
           </motion.div>
 
           {/* Bottom CTA */}
-          <motion.div
+          {/* <motion.div
             className="absolute bottom-20 left-1/2 -translate-x-1/2 flex items-center gap-4 z-10"
             style={{ opacity: textOpacity }}
           >
@@ -324,7 +332,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
             >
               Explore Products
             </button>
-          </motion.div>
+          </motion.div> */}
 
           {/* Scroll Indicator */}
           <motion.div
