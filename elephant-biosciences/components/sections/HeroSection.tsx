@@ -76,12 +76,14 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
 
     // Using vmin to maintain a perfect circle relative to the smaller screen dimension
     // The iris is now FIXED size relative to the screen until the zoom is complete
+    // Adjusted for smaller canvas (40% width, 65% height)
     const maskSizeValue = useTransform(
       smoothProgress,
       [0, 0.9, 0.97, 1],
-      [28, 28, 250, 1000]
+      [9, 9, 40, 40]
     );
-    const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 50%)`;
+    const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 67.5%)`;
+
     // Fade out the microscope elements as we punch through
     // Timing synced with the mask expansion to conceal the "next page" logic
     const microscopeOpacity = useTransform(
@@ -103,12 +105,12 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
     const vignetteInner = useTransform(
       smoothProgress,
       [0, 0.9, 0.96, 1],
-      [18, 18, 65, 100]
+      [40, 40, 65, 110]
     );
     const vignetteOuter = useTransform(
       smoothProgress,
       [0, 0.9, 0.96, 1],
-      [35, 35, 85, 150]
+      [70, 70, 90, 160]
     );
 
     // Slowly increase the "blackness" as we zoom in for a more cinematic feel
@@ -130,7 +132,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
     );
 
     const vignetteOpacity = useTransform(smoothProgress, [0.93, 0.98], [1, 0]);
-    const vignetteGradient = useMotionTemplate`radial-gradient(circle at center, 
+    const vignetteGradient = useMotionTemplate`radial-gradient(circle at 50% 67.5%, 
                   transparent ${vignetteInner}%, 
                   ${vignetteColor1} ${vignetteOuter}%, 
                   ${vignetteColor2} ${useTransform(
@@ -161,27 +163,34 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
             className="absolute inset-0 z-0"
             style={{
               background:
-                "url('/images/base.jpg') center center / cover no-repeat",
+                "url('/images/base.jpg') center bottom / cover no-repeat",
               scale: backgroundScale,
               filter: useMotionTemplate`blur(${backgroundBlur}px)`,
               opacity: microscopeOpacity, // Dissolves as iris opens
+              transformOrigin: "50% 67.5%",
             }}
           />
 
           {/* Full Screen Canvas background - also scales for depth */}
           <motion.div
-            className="absolute inset-0 z-[1]"
+            className="absolute inset-0 z-[1] flex items-end justify-center"
             style={{
               scale: canvasScale,
               opacity: microscopeOpacity, // Dissolves as iris opens
+              transformOrigin: "50% 67.5%",
             }}
           >
             <canvas
               ref={canvasRef}
               style={{
-                width: "100%",
-                height: "100%",
+                width: "40%",
+                height: "65%",
                 objectFit: "cover",
+                // width: "50vw",
+                // height: "50vh",
+                // maxWidth: "800px",
+                // maxHeight: "600px",
+                // objectFit: "contain",
               }}
             />
           </motion.div>
@@ -206,7 +215,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
               opacity: contentOpacity,
               clipPath: maskPercentage,
               scale: contentScale,
-              transformOrigin: "center center",
+              transformOrigin: "50% 67.5%",
             }}
           >
             {children}

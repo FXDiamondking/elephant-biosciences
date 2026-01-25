@@ -55,7 +55,7 @@ export default function Home() {
   const titleY = useTransform(
     totalProgress,
     [0.65, 0.72, 0.8],
-    ["45vh", "45vh", "24px"]
+    ["67.5vh", "67.5vh", "24px"]
   );
   const titleScale = useTransform(
     totalProgress,
