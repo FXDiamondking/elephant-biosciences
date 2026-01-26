@@ -168,7 +168,6 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
           >
             <video
               autoPlay
-              loop
               muted
               playsInline
               className="w-full h-full object-cover"
@@ -181,7 +180,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
                 zIndex: -1,
               }}
             >
-              <source src="/videos/lab10001-0076.mp4" type="video/mp4" />
+              <source src="/videos/home_back.mp4" type="video/mp4" />
             </video>
           </motion.div>
 

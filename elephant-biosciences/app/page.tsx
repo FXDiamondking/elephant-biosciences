@@ -21,6 +21,8 @@ import {
 import AboutBrandGrid from "../components/sections/AboutBrandGrid";
 import AboutSection from "../components/sections/AboutSection";
 import HomePage from "./home/page";
+import Modal from "components/ui/LoginModal";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
   // Refs
@@ -34,6 +36,8 @@ export default function Home() {
   const [windowHeight, setWindowHeight] = useState(1000);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [isImagesLoaded, setIsImagesLoaded] = useState(false);
+  const router = useRouter();
+  const [isProductsOpen, setProductsOpen] = useState(false);
   const [currentFrame, setCurrentFrame] = useState(0);
   const [microscopeProgress, setMicroscopeProgress] =
     useState<MotionValue<number> | null>(null);
@@ -148,6 +152,28 @@ export default function Home() {
 
   const totalScrollProgress = scrollY / (windowHeight * 11);
 
+  // Stable modal handlers to avoid recreating functions each render (improves modal memoization)
+  const handleModalClose = useCallback(() => {
+    setProductsOpen(false);
+  }, [setProductsOpen]);
+
+  const handleLogin = useCallback(
+    async ({ id, password } = { id: "", password: "" }) => {
+      if (id === "admin" && password === "admin") {
+        setProductsOpen(false);
+        router.push("/products");
+        return true;
+      }
+      return false;
+    },
+    [router, setProductsOpen]
+  );
+
+  const handleRequest = useCallback(() => {
+    setProductsOpen(false);
+    router.push("/request-entry");
+  }, [router, setProductsOpen]);
+
   return (
     <div style={{ minHeight: "1200vh" }} className="bg-transparent">
       {/* Loading Screen */}
@@ -240,30 +266,39 @@ export default function Home() {
             className="w-full max-w-4xl h-auto"
           />
         </div>
-        <div className="relative w-full max-w-7xl mx-auto px-6 pb-24 flex justify-center">
-          <div className="flex flex-col w-full max-w-4xl">
-            <Image
-              src="/Truck2.svg"
-              alt="Delivery Truck"
-              width={800}
-              height={400}
-              className="w-full h-auto align-bottom !mb-0"
-              style={{ marginBottom: 0, paddingBottom: 0, display: "block" }}
-            />
-            <Image
-              src="/Shadow.svg"
-              alt="Truck Shadow"
-              width={800}
-              height={100}
-              className="w-full h-auto align-top !mt-0"
-              style={{ marginTop: 0, paddingTop: 0, display: "block" }}
-            />
-          </div>
+        <div className="relative w-full max-w-7xl mx-auto px-6 pb-24 flex flex-col items-center justify-center">
+          <h1
+            style={{
+              color: "#8c2224",
+              fontSize: "clamp(3rem, 6vw, 7rem)",
+              fontWeight: 700,
+              textAlign: "center",
+              margin: "2rem 0 0 0",
+              letterSpacing: 1,
+              padding: 0, // Remove horizontal padding for tightness
+              lineHeight: 1.1,
+              wordBreak: "break-word",
+            }}
+          >
+            Shipping Globally
+          </h1>
+          <Image
+            src="/Truck2.svg"
+            alt="Elephant Biosciences Product"
+            width={800}
+            height={800}
+            className="w-full max-w-4xl h-auto"
+            style={{
+              margin: 0,
+              padding: 0,
+              display: "block",
+            }}
+          />
         </div>
       </motion.div>
 
       {/* Fixed Explore Products Button */}
-      <div
+      {/* <div
         style={{
           position: "fixed",
           left: "50%",
@@ -294,7 +329,51 @@ export default function Home() {
         >
           Explore Products
         </button>
+      </div> */}
+
+      <div
+        style={{
+          position: "fixed",
+          left: "50%",
+          bottom: "40px",
+          transform: "translateX(-50%)",
+          zIndex: 10001,
+          opacity: isProductsOpen ? 0 : 1,
+          pointerEvents: isProductsOpen ? "none" : "auto",
+          transition: "opacity 200ms ease",
+        }}
+      >
+        <button
+          onClick={() => setProductsOpen(true)}
+          style={{
+            padding: "12px 24px",
+            background: "#8C2224",
+            border: "none",
+            borderRadius: "100px",
+            color: "#fff",
+            fontSize: "15px",
+            fontWeight: 700,
+            cursor: "pointer",
+            boxShadow: "0 4px 20px rgba(140, 34, 36, 0.15)",
+            transition: "transform 0.3s, box-shadow 0.3s",
+            letterSpacing: 0.5,
+          }}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.transform = "scale(1.05)")
+          }
+          onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+          aria-hidden={isProductsOpen}
+        >
+          Explore Products
+        </button>
       </div>
+
+      <Modal
+        isOpen={isProductsOpen}
+        onClose={handleModalClose}
+        onLogin={handleLogin}
+        onRequest={handleRequest}
+      />
     </div>
   );
 }
