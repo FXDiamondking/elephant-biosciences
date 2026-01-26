@@ -182,7 +182,7 @@ export default function Home() {
   }, [router, setProductsOpen]);
 
   return (
-    <div style={{ minHeight: "1200vh" }} className="bg-transparent">
+    <div style={{ minHeight: "1000vh" }} className="bg-transparent">
       {/* Loading Screen */}
       <AnimatePresence>
         {!isImagesLoaded && (
@@ -274,13 +274,13 @@ export default function Home() {
           />
         </div>
         <div className="relative w-full max-w-7xl mx-auto px-6 pb-24 flex flex-col items-center justify-center">
-          <h1
+          <div
             style={{
               color: "#8c2224",
               fontSize: "clamp(3rem, 6vw, 7rem)",
               fontWeight: 700,
               textAlign: "center",
-              margin: "2rem 0 0 0",
+              margin: "2rem 0 2rem 0",
               letterSpacing: 1,
               padding: 0, // Remove horizontal padding for tightness
               lineHeight: 1.1,
@@ -288,9 +288,9 @@ export default function Home() {
             }}
           >
             Shipping Globally
-          </h1>
+          </div>
           <Image
-            src="/Truck2.svg"
+            src="/Truck3.svg"
             alt="Elephant Biosciences Product"
             width={800}
             height={800}
@@ -301,6 +301,20 @@ export default function Home() {
               display: "block",
             }}
           />
+          <div
+            style={{
+              color: "#8c2224",
+              fontSize: "clamp(1.5rem, 3vw, 3.5rem)",
+              textAlign: "center",
+              margin: "2rem 0 2rem 0",
+              letterSpacing: 1,
+              padding: 0, // Remove horizontal padding for tightness
+              lineHeight: 1.1,
+              wordBreak: "break-word",
+            }}
+          >
+            Ready for immediate Dispatch
+          </div>
         </div>
       </motion.div>
 
