@@ -8,7 +8,7 @@ import {
   useTransform,
   useMotionTemplate,
 } from "framer-motion";
-import { forwardRef, useRef } from "react";
+import { forwardRef, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { TOTAL_FRAMES } from "../../lib/imageUtils";
 import DataPanel from "../ui/DataPanel";
@@ -42,8 +42,10 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
       restDelta: 0.001,
     });
 
-    // Pass progress to parent for frame updates
-    onProgressChange(smoothProgress);
+    // Pass progress to parent for frame updates (in useEffect to avoid render issues)
+    useEffect(() => {
+      onProgressChange(smoothProgress);
+    }, [smoothProgress, onProgressChange]);
 
     // Fade out text and UI as zoom progresses
     const textOpacity = useTransform(smoothProgress, [0, 0.3], [1, 0]);

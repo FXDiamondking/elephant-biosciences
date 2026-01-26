@@ -162,7 +162,11 @@ export default function Home() {
 
   const handleLogin = useCallback(
     async ({ id, password } = { id: "", password: "" }) => {
-      if (id === "admin" && password === "admin") {
+      // Dummy credentials: use env if available, otherwise fallback to admin/admin
+      const dummyId = process.env.NEXT_PUBLIC_LOGIN_ID || "admin";
+      const dummyPassword = process.env.NEXT_PUBLIC_LOGIN_PASSWORD || "admin";
+
+      if (id === dummyId && password === dummyPassword) {
         setProductsOpen(false);
         router.push("/products");
         return true;

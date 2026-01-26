@@ -1,8 +1,13 @@
 "use client";
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+
+// Assign env variables to constants at build time for client-side use
+const ENV_LOGIN_ID = process.env.NEXT_PUBLIC_LOGIN_ID;
+const ENV_LOGIN_PASSWORD = process.env.NEXT_PUBLIC_LOGIN_PASSWORD;
 
 type LoginHandlerResult =
   | boolean
@@ -56,6 +61,7 @@ function ModalInner({
   onLogin,
   onRequest,
 }: ModalProps) {
+  const router = useRouter();
   const reduceMotion = useReducedMotion();
   const [mode, setMode] = useState<"choices" | "login" | "request">("choices");
 
@@ -133,6 +139,7 @@ function ModalInner({
           if (typeof result === "boolean") {
             if (result === true) {
               onClose();
+              router.push("/products");
               return;
             } else {
               setIdError("Invalid ID");
@@ -143,6 +150,7 @@ function ModalInner({
           } else {
             if (result.success) {
               onClose();
+              router.push("/products");
               return;
             } else {
               setIdError(result.errors?.id ?? "Invalid ID");
@@ -156,8 +164,13 @@ function ModalInner({
           setIdError("Login failed. Try again.");
         }
       } else {
-        if (id.trim() === "admin" && password === "admin") {
+        // Use credentials from environment variables or dummy fallback
+        const dummyId = ENV_LOGIN_ID || "admin";
+        const dummyPassword = ENV_LOGIN_PASSWORD || "admin";
+
+        if (id.trim() === dummyId && password === dummyPassword) {
           onClose();
+          router.push("/products");
         } else {
           setIdError("Invalid ID");
           setPasswordError("Invalid Password");
@@ -165,7 +178,7 @@ function ModalInner({
         }
       }
     },
-    [id, password, onLogin, onClose]
+    [id, password, onLogin, onClose, router]
   );
 
   const handleRequestSubmit = useCallback(
