@@ -76,11 +76,13 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
 
     // Using vmin to maintain a perfect circle relative to the smaller screen dimension
     // The iris is now FIXED size relative to the screen until the zoom is complete
+    // Make the mask smaller to match the canvas (40% width, 65% height)
     const maskSizeValue = useTransform(
       smoothProgress,
       [0, 0.9, 0.97, 1],
-      [28, 28, 250, 1000]
+      [8, 8, 100, 400]
     );
+    // Center the mask at the same vertical as the canvas (67.5%)
     const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 50%)`;
     // Fade out the microscope elements as we punch through
     // Timing synced with the mask expansion to conceal the "next page" logic
@@ -169,7 +171,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
           />
 
           {/* Full Screen Canvas background - also scales for depth */}
-          <motion.div
+          {/* <motion.div
             className="absolute inset-0 z-[1]"
             style={{
               scale: canvasScale,
@@ -182,6 +184,29 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
+              }}
+            />
+          </motion.div> */}
+
+          <motion.div
+            className="absolute inset-0 z-[1] flex items-center justify-center"
+            style={{
+              scale: canvasScale,
+              opacity: microscopeOpacity, // Dissolves as iris opens
+              transformOrigin: "50% 50%",
+            }}
+          >
+            <canvas
+              ref={canvasRef}
+              style={{
+                width: "40%",
+                height: "80%",
+                objectFit: "cover",
+                // width: "50vw",
+                // height: "50vh",
+                // maxWidth: "800px",
+                // maxHeight: "600px",
+                // objectFit: "contain",
               }}
             />
           </motion.div>
