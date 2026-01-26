@@ -1,10 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-<<<<<<< HEAD
 import { Product } from "app/types/product";
-=======
 import type { MutableRefObject } from "react";
->>>>>>> f70efb0f95d7fc8550f291e022e87d54cf7c29a6
 import Image from "next/image";
 import NavigationBar from "components/sections/NavigationBar";
 
@@ -34,8 +31,6 @@ export default function ProductPage() {
 
     fetchProducts();
   }, []);
-
-  if (loading) return <p className="text-center py-10">Loading...</p>;
 
 
   
@@ -98,6 +93,9 @@ export default function ProductPage() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+
+   if (loading) return <p className="text-center py-10">Loading...</p>;
 
   return (
     <div className="min-h-screen bg-black text-white py-12 px-4 relative overflow-hidden">
@@ -190,9 +188,9 @@ export default function ProductPage() {
                 {/* Product Media */}
                 <div className="p-4 sm:p-6 md:p-8 flex items-center justify-center h-60 sm:h-72 md:h-80 relative">
                   <div className="relative w-32 h-44 sm:w-40 sm:h-56 md:w-48 md:h-64 flex items-center justify-center">
-                    {product.productVideo ? (
+                    {product.productVideo?.length ? (
                       <video
-                        src={product.productVideo}
+                        src={product.productVideo[0]?.url || `${process.env.NEXT_PUBLIC_API_URL}${product.productVideo[0].url}`}
                         autoPlay
                         loop
                         muted
@@ -207,7 +205,7 @@ export default function ProductPage() {
                       />
                     ) : (
                       <Image
-                        src={product.chemicalFormulaImg}
+                        src={product?.chemicalFormulaImg?.[0]?.url  || `${process.env.NEXT_PUBLIC_API_URL}${product.chemicalFormulaImg[0].url}`}
                         alt={product.name}
                         fill
                         className="object-contain"
@@ -224,9 +222,13 @@ export default function ProductPage() {
                   <h3 className="text-lg sm:text-xl font-medium mb-1 text-white">
                     {product.name}
                   </h3>
-                  <p className="text-gray-400 mb-4 sm:mb-6">
-                    {product.subtitle}
-                  </p>
+                
+                    {product.description?.map((d, i) => (
+                      <p key={i} className="text-gray-400 mb-4 sm:mb-6">
+                        {d.children?.[0]?.text}
+                      </p>
+                    ))}
+              
 
                   {/* Request Price Button with Glass Effect (CSS only) */}
                   <Link href={`/productListing/${product.documentId}`}

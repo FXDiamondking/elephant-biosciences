@@ -1,6 +1,16 @@
 const ChemicalTable = ({ product }: { product: any }) => {
   const cp = product?.chemicalProperties;
 
+  function formatChemicalFormula(formula: any) {
+  if (!formula || typeof formula !== "string") return "-";
+
+  return formula
+    .replace(/\\mathbf\{([^}]*)\}_\{([^}]*)\}/g, "$1$2")
+    .replace(/[{}()\\]/g, "");
+}
+
+
+
   const structureImg = product?.chemicalFormulaImg?.[0]
       ?.url
       ? `${process.env.NEXT_PUBLIC_API_URL}${product.chemicalFormulaImg[0].url}`
@@ -31,8 +41,8 @@ const ChemicalTable = ({ product }: { product: any }) => {
                 <td className="py-3 font-medium text-gray-700">
                   {label}
                 </td>
-                <td className="py-3 text-right text-gray-900">
-                  {value || "-"}
+                <td className="py-3 text-right text-gray-900 break-all max-w-[260px] leading-relaxed">
+                  {typeof value === "string" ? formatChemicalFormula(value) : "-"}
                 </td>
               </tr>
             ))}
