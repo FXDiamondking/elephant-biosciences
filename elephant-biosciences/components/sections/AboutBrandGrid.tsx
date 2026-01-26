@@ -50,7 +50,7 @@ export default function AboutBrandGrid() {
   }, []);
 
   return (
-    <div className="relative min-h-screen w-full">
+    <div className="relative min-h-screen w-full bg-transparent">
       <div
         ref={gridRef}
         className="brand-grid-main relative z-10 max-w-7xl mx-auto px-6 py-24"

@@ -14,7 +14,7 @@ export default function StatsOverviewSection() {
         position: "relative",
         zIndex: 10,
         padding: "80px 40px",
-        background: "rgba(0,0,0,0.95)",
+        background: "transparent",
       }}
     >
       <div

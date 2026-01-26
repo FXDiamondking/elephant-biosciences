@@ -176,7 +176,7 @@ export default function MicroscopeZoomSection() {
   const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 50%)`;
 
   return (
-    <section ref={containerRef} className="relative h-[600vh]">
+    <section ref={containerRef} className="relative h-[400vh]">
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050505]">
         {/* Loading Screen */}
         {!isLoaded && (

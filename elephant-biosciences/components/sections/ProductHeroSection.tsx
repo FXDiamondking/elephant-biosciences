@@ -13,7 +13,7 @@ export default function ProductHeroSection() {
         justifyContent: "center",
         textAlign: "center",
         padding: "100px 20px",
-        background: "linear-gradient(to bottom, #000 0%, #050505 100%)",
+        background: "transparent",
       }}
     >
       <div style={{ maxWidth: "900px" }}>

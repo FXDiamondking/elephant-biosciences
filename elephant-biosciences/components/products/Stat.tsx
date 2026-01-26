@@ -1,3 +1,4 @@
+
 interface Props {
   label: string;
   value: string | number;
@@ -9,7 +10,7 @@ const Stat = ({ label, value, big }: Props) => {
     <div
       className={`${
         big
-          ? "bg-[#b7bcc2] p-6 rounded-xl text-center shadow-md"
+          ? "bg-[#b7bcc2] px-12 py-5 gap-4 mr-5 rounded-xl text-center shadow-md w-full"
           : "bg-white p-4 rounded-lg"
       }`}
     >

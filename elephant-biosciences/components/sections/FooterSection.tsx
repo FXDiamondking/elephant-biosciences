@@ -9,7 +9,7 @@ export default function FooterSection() {
         zIndex: 10,
         padding: "80px 40px",
         borderTop: "1px solid rgba(255,255,255,0.08)",
-        background: "#000",
+        background: "transparent",
         textAlign: "center",
       }}
     >
