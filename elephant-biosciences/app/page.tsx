@@ -21,13 +21,10 @@ import {
 import AboutBrandGrid from "../components/sections/AboutBrandGrid";
 import AboutSection from "../components/sections/AboutSection";
 import HomePage from "./home/page";
-<<<<<<< HEAD
 import Modal from "components/ui/LoginModal";
 import { useRouter } from "next/navigation";
-=======
 import { div } from "framer-motion/client";
 import HeroProduct from "../components/products/HeroProduct";
->>>>>>> 0cca8c49ae5bbcf1b8f63b1d49c97649e5fdf7ac
 
 export default function Home() {
   // Refs
@@ -341,7 +338,6 @@ export default function Home() {
           >
           Explore Products
         </button>
-<<<<<<< HEAD
       </div> */}
 
       {isImagesLoaded && (
@@ -389,11 +385,6 @@ export default function Home() {
         onLogin={handleLogin}
         onRequest={handleRequest}
       />
-=======
-      </div>
-
-      
->>>>>>> 0cca8c49ae5bbcf1b8f63b1d49c97649e5fdf7ac
     </div>
   );
 }
