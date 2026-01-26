@@ -26,6 +26,7 @@ const HeroProduct = ({ product }: Props) => {
   const structureImg = product?.chemicalFormulaImg?.[0]?.url
     ? `${process.env.NEXT_PUBLIC_API_URL}${product.chemicalFormulaImg[0].url}`
     : "";
+//console.log(structureImg)
 
   return (
     <section className="relative w-full h-screen overflow-hidden bg-[#dedada]">
