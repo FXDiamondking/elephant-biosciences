@@ -16,14 +16,14 @@ import DataPanel from "../ui/DataPanel";
 interface HeroSectionProps {
   canvasRef: React.RefObject<HTMLCanvasElement>;
   isImagesLoaded: boolean;
-  currentFrame: number;
+  frameRef: React.RefObject<number>;
   onProgressChange: (progress: MotionValue<number>) => void;
   children?: React.ReactNode;
 }
 
 const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
   (
-    { canvasRef, isImagesLoaded, currentFrame, onProgressChange, children },
+    { canvasRef, isImagesLoaded, frameRef, onProgressChange, children },
     ref
   ) => {
     const sectionRef = useRef<HTMLElement>(null);
@@ -141,7 +141,10 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
                   ${vignetteColor3} 100%
                 )`;
 
-    // Microscope UI data
+    // Microscope UI data computed from frameRef
+    // These are only calculated when the component renders (which is rare now)
+    // The UI elements using these fade out early in the animation anyway
+    const currentFrame = frameRef.current ?? 0;
     const magnification = Math.round(1 + (currentFrame / TOTAL_FRAMES) * 499);
     const focusDepth = ((currentFrame / TOTAL_FRAMES) * 5).toFixed(2);
     const frameNumber = (currentFrame + 1).toString().padStart(4, "0");
@@ -267,7 +270,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
               <DataPanel label="FRAME" value={frameNumber} align="right" />
               <DataPanel
                 label="PROGRESS"
-                value={`${Math.round((currentFrame / TOTAL_FRAMES) * 100)}%`}
+                value={`${Math.round(((currentFrame ?? 0) / TOTAL_FRAMES) * 100)}%`}
                 align="right"
               />
             </div>

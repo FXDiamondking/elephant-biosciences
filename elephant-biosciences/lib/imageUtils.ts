@@ -30,7 +30,14 @@ export const loadMicroscopeImages = (
       return new Promise((imageResolve) => {
         const img = new window.Image();
         img.src = MICROSCOPE_IMAGES[index];
-        img.onload = () => {
+        img.onload = async () => {
+          // Decode image immediately to avoid decode jank during scroll
+          try {
+            await img.decode();
+          } catch (e) {
+            // Decode failed, but continue
+            console.warn(`Failed to decode image ${index}`);
+          }
           images[index] = img;
           loaded++;
           if (onProgress) {

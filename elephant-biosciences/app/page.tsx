@@ -38,7 +38,8 @@ export default function Home() {
   const [isImagesLoaded, setIsImagesLoaded] = useState(false);
   const router = useRouter();
   const [isProductsOpen, setProductsOpen] = useState(false);
-  const [currentFrame, setCurrentFrame] = useState(0);
+  // ❌ REMOVED: const [currentFrame, setCurrentFrame] = useState(0);
+  // Using frameRef.current instead to avoid re-renders
   const [microscopeProgress, setMicroscopeProgress] =
     useState<MotionValue<number> | null>(null);
 
@@ -122,7 +123,9 @@ export default function Home() {
         TOTAL_FRAMES - 1
       );
       frameRef.current = Math.max(0, newFrame);
-      setCurrentFrame(Math.max(0, newFrame));
+      // ❌ REMOVED: setCurrentFrame(Math.max(0, newFrame));
+      // State updates cause React re-renders on every scroll tick.
+      // RAF loop handles rendering from frameRef.current.
     });
 
     return unsubscribe;
@@ -222,7 +225,7 @@ export default function Home() {
       <HeroSection
         canvasRef={canvasRef}
         isImagesLoaded={isImagesLoaded}
-        currentFrame={currentFrame}
+        frameRef={frameRef}
         onProgressChange={(progress: MotionValue<number>) =>
           setMicroscopeProgress(progress)
         }
