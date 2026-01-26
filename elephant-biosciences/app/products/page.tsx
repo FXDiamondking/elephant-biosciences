@@ -7,11 +7,9 @@ import NavigationBar from "components/sections/NavigationBar";
 
 import Link from "next/link";
 
-
 export default function ProductPage() {
-
-//For api call
- const [products, setProducts] = useState<Product[]>([]);
+  //For api call
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -32,8 +30,6 @@ export default function ProductPage() {
     fetchProducts();
   }, []);
 
-
-  
   // Drag-to-scroll for category row
   const categoryRowRef = useRef<HTMLDivElement>(null);
   const isDownRef = useRef(false);
@@ -81,7 +77,6 @@ export default function ProductPage() {
     "Bioregulators",
   ];
 
-
   // Track scroll position
   const [scrollY, setScrollY] = useState(0);
   const isImagesLoaded = true;
@@ -94,8 +89,7 @@ export default function ProductPage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-
-   if (loading) return <p className="text-center py-10">Loading...</p>;
+  if (loading) return <p className="text-center py-10">Loading...</p>;
 
   return (
     <div className="min-h-screen bg-black text-white py-12 px-4 relative overflow-hidden">
@@ -167,13 +161,16 @@ export default function ProductPage() {
           {/* Products Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {products.map((product, index) => (
-              <div
+              <Link
                 key={index}
-                className="group relative rounded-3xl overflow-hidden transition-all duration-500 hover:scale-105"
+                href={`/productListing/${product.documentId}`}
+                className="group relative rounded-3xl overflow-hidden transition-all duration-500 hover:scale-105 block"
                 style={{
                   background: "rgba(255, 255, 255, 0.03)",
                   backdropFilter: "blur(10px)",
                   boxShadow: "0 8px 32px 0 rgba(0, 0, 0, 0.37)",
+                  textDecoration: "none",
+                  color: "inherit",
                 }}
               >
                 {/* Glass shimmer effect on hover */}
@@ -190,7 +187,10 @@ export default function ProductPage() {
                   <div className="relative w-32 h-44 sm:w-40 sm:h-56 md:w-48 md:h-64 flex items-center justify-center">
                     {product.productVideo?.length ? (
                       <video
-                        src={product.productVideo[0]?.url || `${process.env.NEXT_PUBLIC_API_URL}${product.productVideo[0].url}`}
+                        src={
+                          product.productVideo[0]?.url ||
+                          `${process.env.NEXT_PUBLIC_API_URL}${product.productVideo[0].url}`
+                        }
                         autoPlay
                         loop
                         muted
@@ -205,7 +205,10 @@ export default function ProductPage() {
                       />
                     ) : (
                       <Image
-                        src={product?.chemicalFormulaImg?.[0]?.url  || `${process.env.NEXT_PUBLIC_API_URL}${product.chemicalFormulaImg[0].url}`}
+                        src={
+                          product?.chemicalFormulaImg?.[0]?.url ||
+                          `${process.env.NEXT_PUBLIC_API_URL}${product.chemicalFormulaImg[0].url}`
+                        }
                         alt={product.name}
                         fill
                         className="object-contain"
@@ -219,30 +222,23 @@ export default function ProductPage() {
                   className="p-4 sm:p-6 text-center relative z-10"
                   style={{}}
                 >
-                  <h3 className="text-lg sm:text-xl font-medium mb-1 text-white">
-                    {product.name}
-                  </h3>
-                
-                    {product.description?.map((d, i) => (
-                      <p key={i} className="text-gray-400 mb-4 sm:mb-6">
-                        {d.children?.[0]?.text}
-                      </p>
-                    ))}
-              
-
-                  {/* Request Price Button with Glass Effect (CSS only) */}
-                  <Link href={`/productListing/${product.documentId}`}
-                    className="w-full text-white font-medium py-2 sm:py-3 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-white/20 glass-btn text-sm sm:text-base"
+                  <h3
+                    className="text-lg sm:text-xl font-medium mb-1 text-white mb-6 truncate mx-auto"
                     style={{
-                      background: "rgba(255, 255, 255, 0.15)",
-                      backdropFilter: "blur(10px)",
-                      border: "1px solid rgba(255, 255, 255, 0.2)",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                      width: "70%",
+                      display: "block",
+                      marginLeft: "auto",
+                      marginRight: "auto",
                     }}
                   >
-                    View Product
-                  </Link>
+                    {product.name}
+                  </h3>
+                  {/* Product description removed as requested */}
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

@@ -350,11 +350,6 @@ export default function Home() {
           >
           Explore Products
         </button>
-<<<<<<< HEAD
-      </div>
-
-      
-=======
       </div> */}
 
       {isImagesLoaded && (
@@ -402,7 +397,6 @@ export default function Home() {
         onLogin={handleLogin}
         onRequest={handleRequest}
       />
->>>>>>> 7a47af2f1064c09116c0286231c87f19470f3fa4
     </div>
   );
 }
