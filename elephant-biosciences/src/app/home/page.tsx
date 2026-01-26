@@ -1,9 +1,9 @@
 // src/app/home/page.tsx
 "use client";
 
-import AboutBrandGrid from "../../components/sections/AboutBrandGrid";
-import AboutSection from "../../components/sections/AboutSection";
-import Hero from "../../components/sections/Hero";
+import Hero from "components/sections/Hero";
+import AboutSection from "components/sections/AboutSection";
+import AboutBrandGrid from "components/sections/AboutBrandGrid";
 import { motion } from "framer-motion";
 
 export default function HomePage({

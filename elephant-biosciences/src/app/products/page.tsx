@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { Product } from "app/types/product";
+import { Product } from "../types/product";
 import type { MutableRefObject } from "react";
 import Image from "next/image";
 import NavigationBar from "components/sections/NavigationBar";
