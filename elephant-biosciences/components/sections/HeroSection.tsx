@@ -97,6 +97,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
       [0, 0.5, 0.9],
       [0, 4, 15]
     );
+    const backgroundBlurFilter = useMotionTemplate`blur(${backgroundBlur}px)`;
 
     // Dynamic vignette that stays tight while the microscope is "fixed"
     // Then expands rapidly during the punch-through
@@ -166,37 +167,37 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
               scale: backgroundScale,
               filter: useMotionTemplate`blur(${backgroundBlur}px)`,
               opacity: microscopeOpacity, // Dissolves as iris opens
-              transformOrigin: "50% 67.5%",
+              transformOrigin: "50% 50%",
             }}
           >
-            <video
-              autoPlay
-              muted
-              playsInline
-              className="w-full h-full object-cover"
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                position: "absolute",
-                inset: 0,
-                zIndex: -1,
-              }}
-            >
-              <source src="/videos/home_back.mp4" type="video/mp4" />
-            </video>
-          </motion.div>
-
-          {/* Full Screen Canvas background - also scales for depth */}
-
-          <motion.div
-            className="absolute inset-0 z-[1] flex items-end justify-center"
-            style={{
-              scale: canvasScale,
-              opacity: microscopeOpacity, // Dissolves as iris opens
-              transformOrigin: "50% 67.5%",
-            }}
-          >
+            {isImagesLoaded && (
+              <motion.div
+                className="absolute inset-0 z-0"
+                style={{
+                  scale: backgroundScale,
+                  filter: backgroundBlurFilter,
+                  opacity: microscopeOpacity, // Dissolves as iris opens
+                  transformOrigin: "50% 67.5%",
+                }}
+              >
+                <video
+                  autoPlay
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    position: "absolute",
+                    inset: 0,
+                    zIndex: -1,
+                  }}
+                >
+                  <source src="/videos/home_back.mp4" type="video/mp4" />
+                </video>
+              </motion.div>
+            )}
             <canvas
               ref={canvasRef}
               style={{

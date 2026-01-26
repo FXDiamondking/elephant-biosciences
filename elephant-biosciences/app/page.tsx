@@ -334,42 +334,44 @@ export default function Home() {
         </button>
       </div> */}
 
-      <div
-        style={{
-          position: "fixed",
-          left: "50%",
-          bottom: "40px",
-          transform: "translateX(-50%)",
-          zIndex: 10001,
-          opacity: isProductsOpen ? 0 : 1,
-          pointerEvents: isProductsOpen ? "none" : "auto",
-          transition: "opacity 200ms ease",
-        }}
-      >
-        <button
-          onClick={() => setProductsOpen(true)}
+      {isImagesLoaded && (
+        <div
           style={{
-            padding: "12px 24px",
-            background: "#8C2224",
-            border: "none",
-            borderRadius: "100px",
-            color: "#fff",
-            fontSize: "15px",
-            fontWeight: 700,
-            cursor: "pointer",
-            boxShadow: "0 4px 20px rgba(140, 34, 36, 0.15)",
-            transition: "transform 0.3s, box-shadow 0.3s",
-            letterSpacing: 0.5,
+            position: "fixed",
+            left: "50%",
+            bottom: "40px",
+            transform: "translateX(-50%)",
+            zIndex: 10001,
+            opacity: isProductsOpen ? 0 : 1,
+            pointerEvents: isProductsOpen ? "none" : "auto",
+            transition: "opacity 200ms ease",
           }}
-          onMouseEnter={(e) =>
-            (e.currentTarget.style.transform = "scale(1.05)")
-          }
-          onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-          aria-hidden={isProductsOpen}
         >
-          Explore Products
-        </button>
-      </div>
+          <button
+            onClick={() => setProductsOpen(true)}
+            style={{
+              padding: "12px 24px",
+              background: "#8C2224",
+              border: "none",
+              borderRadius: "100px",
+              color: "#fff",
+              fontSize: "15px",
+              fontWeight: 700,
+              cursor: "pointer",
+              boxShadow: "0 4px 20px rgba(140, 34, 36, 0.15)",
+              transition: "transform 0.3s, box-shadow 0.3s",
+              letterSpacing: 0.5,
+            }}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.transform = "scale(1.05)")
+            }
+            onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+            aria-hidden={isProductsOpen}
+          >
+            Explore Products
+          </button>
+        </div>
+      )}
 
       <Modal
         isOpen={isProductsOpen}

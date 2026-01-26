@@ -30,10 +30,10 @@ export default function Hero({ opacity = 1 }: { opacity?: any }) {
           >
             Elephant Biosciences
           </motion.h1>
-          <motion.div
+          {/* <motion.div
             style={{ opacity }}
             className="w-24 h-[2px] bg-white/40 mt-2"
-          />
+          /> */}
         </motion.div>
       </section>
     </div>
