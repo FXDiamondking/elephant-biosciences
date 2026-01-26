@@ -8,7 +8,7 @@ import {
   useTransform,
   useMotionTemplate,
 } from "framer-motion";
-import { forwardRef, useRef } from "react";
+import { forwardRef, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { TOTAL_FRAMES } from "../../lib/imageUtils";
 import DataPanel from "../ui/DataPanel";
@@ -16,14 +16,14 @@ import DataPanel from "../ui/DataPanel";
 interface HeroSectionProps {
   canvasRef: React.RefObject<HTMLCanvasElement>;
   isImagesLoaded: boolean;
-  currentFrame: number;
+  frameRef: React.RefObject<number>;
   onProgressChange: (progress: MotionValue<number>) => void;
   children?: React.ReactNode;
 }
 
 const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
   (
-    { canvasRef, isImagesLoaded, currentFrame, onProgressChange, children },
+    { canvasRef, isImagesLoaded, frameRef, onProgressChange, children },
     ref
   ) => {
     const sectionRef = useRef<HTMLElement>(null);
@@ -42,8 +42,10 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
       restDelta: 0.001,
     });
 
-    // Pass progress to parent for frame updates
-    onProgressChange(smoothProgress);
+    // Pass progress to parent for frame updates (in useEffect to avoid render issues)
+    useEffect(() => {
+      onProgressChange(smoothProgress);
+    }, [smoothProgress, onProgressChange]);
 
     // Fade out text and UI as zoom progresses
     const textOpacity = useTransform(smoothProgress, [0, 0.3], [1, 0]);
@@ -97,6 +99,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
       [0, 0.5, 0.9],
       [0, 4, 15]
     );
+    const backgroundBlurFilter = useMotionTemplate`blur(${backgroundBlur}px)`;
 
     // Dynamic vignette that stays tight while the microscope is "fixed"
     // Then expands rapidly during the punch-through
@@ -141,7 +144,10 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
                   ${vignetteColor3} 100%
                 )`;
 
-    // Microscope UI data
+    // Microscope UI data computed from frameRef
+    // These are only calculated when the component renders (which is rare now)
+    // The UI elements using these fade out early in the animation anyway
+    const currentFrame = frameRef.current ?? 0;
     const magnification = Math.round(1 + (currentFrame / TOTAL_FRAMES) * 499);
     const focusDepth = ((currentFrame / TOTAL_FRAMES) * 5).toFixed(2);
     const frameNumber = (currentFrame + 1).toString().padStart(4, "0");
@@ -163,42 +169,92 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
               scale: backgroundScale,
               filter: useMotionTemplate`blur(${backgroundBlur}px)`,
               opacity: microscopeOpacity, // Dissolves as iris opens
-              transformOrigin: "50% 67.5%",
+              transformOrigin: "50% 50%",
             }}
           >
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="w-full h-full object-cover"
+            {isImagesLoaded && (
+              <>
+                {/* Show video on medium and larger screens */}
+                <motion.div
+                  className="absolute inset-0 z-0 hidden md:block"
+                  style={{
+                    scale: backgroundScale,
+                    filter: backgroundBlurFilter,
+                    opacity: microscopeOpacity, // Dissolves as iris opens
+                    transformOrigin: "50% 67.5%",
+                  }}
+                >
+                  <video
+                    autoPlay
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      position: "absolute",
+                      inset: 0,
+                      zIndex: -1,
+                    }}
+                  >
+                    <source src="/videos/home_back.mp4" type="video/mp4" />
+                  </video>
+                </motion.div>
+                {/* Show image on small screens */}
+                <motion.div
+                  className="absolute inset-0 z-0 block md:hidden"
+                  style={{
+                    scale: backgroundScale,
+                    filter: backgroundBlurFilter,
+                    opacity: microscopeOpacity,
+                    transformOrigin: "50% 67.5%",
+                  }}
+                >
+                  <img
+                    src="/home-back2.JPG"
+                    alt="Microscope background"
+                    className="w-full h-full object-cover"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      position: "absolute",
+                      inset: 0,
+                      zIndex: -1,
+                    }}
+                  />
+                </motion.div>
+              </>
+            )}
+            <canvas
+              ref={canvasRef}
               style={{
-                width: "100%",
-                height: "100%",
+                width: "40%",
+                height: "65%",
                 objectFit: "cover",
-                position: "absolute",
-                inset: 0,
-                zIndex: -1,
+                // width: "50vw",
+                // height: "50vh",
+                // maxWidth: "800px",
+                // maxHeight: "600px",
+                // objectFit: "contain",
               }}
-            >
-              <source src="/videos/lab10001-0076.mp4" type="video/mp4" />
-            </video>
+            />
           </motion.div>
 
-          {/* Full Screen Canvas background - also scales for depth */}
           <motion.div
-            className="absolute inset-0 z-[1] flex items-end justify-center"
+            className="absolute inset-0 z-[1] flex items-center justify-center"
             style={{
               scale: canvasScale,
               opacity: microscopeOpacity, // Dissolves as iris opens
-              transformOrigin: "50% 67.5%",
+              transformOrigin: "50% 50%",
             }}
           >
             <canvas
               ref={canvasRef}
               style={{
                 width: "40%",
-                height: "65%",
+                height: "80%",
                 objectFit: "cover",
                 // width: "50vw",
                 // height: "50vh",
@@ -268,7 +324,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
               <DataPanel label="FRAME" value={frameNumber} align="right" />
               <DataPanel
                 label="PROGRESS"
-                value={`${Math.round((currentFrame / TOTAL_FRAMES) * 100)}%`}
+                value={`${Math.round(((currentFrame ?? 0) / TOTAL_FRAMES) * 100)}%`}
                 align="right"
               />
             </div>

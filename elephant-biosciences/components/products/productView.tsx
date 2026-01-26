@@ -15,7 +15,7 @@ export default function ProductView() {
           `${process.env.NEXT_PUBLIC_API_URL}/api/products?populate=*`
         );
         const json = await res.json();
-        setProducts(json.data);
+        setProducts(Array.isArray(json.data) ? json.data : []);
       } catch (err) {
         console.error("Fetch error:", err);
       } finally {
