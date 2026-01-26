@@ -173,32 +173,59 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
             }}
           >
             {isImagesLoaded && (
-              <motion.div
-                className="absolute inset-0 z-0"
-                style={{
-                  scale: backgroundScale,
-                  filter: backgroundBlurFilter,
-                  opacity: microscopeOpacity, // Dissolves as iris opens
-                  transformOrigin: "50% 67.5%",
-                }}
-              >
-                <video
-                  autoPlay
-                  muted
-                  playsInline
-                  className="w-full h-full object-cover"
+              <>
+                {/* Show video on medium and larger screens */}
+                <motion.div
+                  className="absolute inset-0 z-0 hidden md:block"
                   style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    position: "absolute",
-                    inset: 0,
-                    zIndex: -1,
+                    scale: backgroundScale,
+                    filter: backgroundBlurFilter,
+                    opacity: microscopeOpacity, // Dissolves as iris opens
+                    transformOrigin: "50% 67.5%",
                   }}
                 >
-                  <source src="/videos/home_back.mp4" type="video/mp4" />
-                </video>
-              </motion.div>
+                  <video
+                    autoPlay
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      position: "absolute",
+                      inset: 0,
+                      zIndex: -1,
+                    }}
+                  >
+                    <source src="/videos/home_back.mp4" type="video/mp4" />
+                  </video>
+                </motion.div>
+                {/* Show image on small screens */}
+                <motion.div
+                  className="absolute inset-0 z-0 block md:hidden"
+                  style={{
+                    scale: backgroundScale,
+                    filter: backgroundBlurFilter,
+                    opacity: microscopeOpacity,
+                    transformOrigin: "50% 67.5%",
+                  }}
+                >
+                  <img
+                    src="/home-back2.JPG"
+                    alt="Microscope background"
+                    className="w-full h-full object-cover"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      position: "absolute",
+                      inset: 0,
+                      zIndex: -1,
+                    }}
+                  />
+                </motion.div>
+              </>
             )}
             <canvas
               ref={canvasRef}
