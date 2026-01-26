@@ -1,6 +1,10 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+<<<<<<< HEAD
 import { Product } from "app/types/product";
+=======
+import type { MutableRefObject } from "react";
+>>>>>>> f70efb0f95d7fc8550f291e022e87d54cf7c29a6
 import Image from "next/image";
 import NavigationBar from "components/sections/NavigationBar";
 
@@ -36,12 +40,12 @@ export default function ProductPage() {
 
   
   // Drag-to-scroll for category row
-  const categoryRowRef = useRef(null);
+  const categoryRowRef = useRef<HTMLDivElement>(null);
   const isDownRef = useRef(false);
   const startXRef = useRef(0);
   const scrollLeftRef = useRef(0);
 
-  const handleMouseDown = (e) => {
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     isDownRef.current = true;
     if (categoryRowRef.current) {
       categoryRowRef.current.classList.add("cursor-grabbing");
@@ -64,7 +68,7 @@ export default function ProductPage() {
     }
   };
 
-  const handleMouseMove = (e) => {
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isDownRef.current || !categoryRowRef.current) return;
     e.preventDefault();
     const x = e.pageX - categoryRowRef.current.offsetLeft;
