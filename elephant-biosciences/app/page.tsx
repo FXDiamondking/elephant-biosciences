@@ -347,9 +347,14 @@ export default function Home() {
             (e.currentTarget.style.transform = "scale(1.05)")
           }
           onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-        >
+          >
           Explore Products
         </button>
+<<<<<<< HEAD
+      </div>
+
+      
+=======
       </div> */}
 
       {isImagesLoaded && (
@@ -397,6 +402,7 @@ export default function Home() {
         onLogin={handleLogin}
         onRequest={handleRequest}
       />
+>>>>>>> 7a47af2f1064c09116c0286231c87f19470f3fa4
     </div>
   );
 }

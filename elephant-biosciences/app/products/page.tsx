@@ -1,10 +1,39 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import { Product } from "app/types/product";
 import type { MutableRefObject } from "react";
 import Image from "next/image";
 import NavigationBar from "components/sections/NavigationBar";
 
+import Link from "next/link";
+
+
 export default function ProductPage() {
+
+//For api call
+ const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchProducts() {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/products?populate=*`
+        );
+        const json = await res.json();
+        setProducts(Array.isArray(json.data) ? json.data : []);
+      } catch (err) {
+        console.error("Fetch error:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProducts();
+  }, []);
+
+
+  
   // Drag-to-scroll for category row
   const categoryRowRef = useRef<HTMLDivElement>(null);
   const isDownRef = useRef(false);
@@ -52,53 +81,6 @@ export default function ProductPage() {
     "Bioregulators",
   ];
 
-  const products = [
-    {
-      name: "Peptide Lorem - 50gm",
-      subtitle: "Lorem Ipsum",
-      video: "/videos/20001-0120.webm",
-    },
-    {
-      name: "Peptide Lorem - 50gm",
-      subtitle: "Lorem Ipsum",
-      video: "/videos/fin.webm",
-    },
-    {
-      name: "Peptide Lorem - 50gm",
-      subtitle: "Lorem Ipsum",
-      video: "/videos/m3.webm",
-    },
-    {
-      name: "Peptide Lorem - 50gm",
-      subtitle: "Lorem Ipsum",
-      video: "/videos/m5.webm",
-    },
-    {
-      name: "Peptide Lorem - 50gm",
-      subtitle: "Lorem Ipsum",
-      video: "/videos/m6.webm",
-    },
-    {
-      name: "Peptide Lorem - 50gm",
-      subtitle: "Lorem Ipsum",
-      video: "/videos/m7.webm",
-    },
-    {
-      name: "Peptide Lorem - 50gm",
-      subtitle: "Lorem Ipsum",
-      video: "/videos/m6.webm",
-    },
-    {
-      name: "Peptide Lorem - 50gm",
-      subtitle: "Lorem Ipsum",
-      video: "/videos/10001.webm",
-    },
-    {
-      name: "Peptide Lorem - 50gm",
-      subtitle: "Lorem Ipsum",
-      video: "/videos/m4.webm",
-    },
-  ];
 
   // Track scroll position
   const [scrollY, setScrollY] = useState(0);
@@ -111,6 +93,9 @@ export default function ProductPage() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+
+   if (loading) return <p className="text-center py-10">Loading...</p>;
 
   return (
     <div className="min-h-screen bg-black text-white py-12 px-4 relative overflow-hidden">
@@ -203,9 +188,9 @@ export default function ProductPage() {
                 {/* Product Media */}
                 <div className="p-4 sm:p-6 md:p-8 flex items-center justify-center h-60 sm:h-72 md:h-80 relative">
                   <div className="relative w-32 h-44 sm:w-40 sm:h-56 md:w-48 md:h-64 flex items-center justify-center">
-                    {product.video ? (
+                    {product.productVideo?.length ? (
                       <video
-                        src={product.video}
+                        src={product.productVideo[0]?.url || `${process.env.NEXT_PUBLIC_API_URL}${product.productVideo[0].url}`}
                         autoPlay
                         loop
                         muted
@@ -220,7 +205,7 @@ export default function ProductPage() {
                       />
                     ) : (
                       <Image
-                        src={product.image}
+                        src={product?.chemicalFormulaImg?.[0]?.url  || `${process.env.NEXT_PUBLIC_API_URL}${product.chemicalFormulaImg[0].url}`}
                         alt={product.name}
                         fill
                         className="object-contain"
@@ -237,12 +222,16 @@ export default function ProductPage() {
                   <h3 className="text-lg sm:text-xl font-medium mb-1 text-white">
                     {product.name}
                   </h3>
-                  <p className="text-gray-400 mb-4 sm:mb-6">
-                    {product.subtitle}
-                  </p>
+                
+                    {product.description?.map((d, i) => (
+                      <p key={i} className="text-gray-400 mb-4 sm:mb-6">
+                        {d.children?.[0]?.text}
+                      </p>
+                    ))}
+              
 
                   {/* Request Price Button with Glass Effect (CSS only) */}
-                  <button
+                  <Link href={`/productListing/${product.documentId}`}
                     className="w-full text-white font-medium py-2 sm:py-3 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-white/20 glass-btn text-sm sm:text-base"
                     style={{
                       background: "rgba(255, 255, 255, 0.15)",
@@ -251,7 +240,7 @@ export default function ProductPage() {
                     }}
                   >
                     View Product
-                  </button>
+                  </Link>
                 </div>
               </div>
             ))}
