@@ -75,17 +75,6 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
     );
 
     // Using vmin to maintain a perfect circle relative to the smaller screen dimension
-<<<<<<< HEAD
-    // The iris is now FIXED size relative to the screen until the zoom is complete
-    // Make the mask smaller to match the canvas (40% width, 65% height)
-    const maskSizeValue = useTransform(
-      smoothProgress,
-      [0, 0.9, 0.97, 1],
-      [8, 8, 100, 400]
-    );
-    // Center the mask at the same vertical as the canvas (67.5%)
-    const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 50%)`;
-=======
     const maskSizeValue = useTransform(
       smoothProgress,
       [0, 0.85, 0.98, 1],
@@ -93,7 +82,6 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
     );
     const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 67.5%)`;
 
->>>>>>> b86c64f2e58ba768eaf6af92860f6b54c8d27c7f
     // Fade out the microscope elements as we punch through
     // Timing synced with the mask expansion
     const microscopeOpacity = useTransform(
@@ -198,13 +186,9 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
           </motion.div>
 
           {/* Full Screen Canvas background - also scales for depth */}
-<<<<<<< HEAD
-          {/* <motion.div
-            className="absolute inset-0 z-[1]"
-=======
+
           <motion.div
             className="absolute inset-0 z-[1] flex items-end justify-center"
->>>>>>> b86c64f2e58ba768eaf6af92860f6b54c8d27c7f
             style={{
               scale: canvasScale,
               opacity: microscopeOpacity, // Dissolves as iris opens
@@ -224,7 +208,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
                 // objectFit: "contain",
               }}
             />
-          </motion.div> */}
+          </motion.div>
 
           <motion.div
             className="absolute inset-0 z-[1] flex items-center justify-center"
