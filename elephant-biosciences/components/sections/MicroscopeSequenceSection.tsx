@@ -62,10 +62,11 @@ export default function MicroscopeSequenceSection({
   const focusDepth = ((currentFrame / TOTAL_FRAMES) * 5).toFixed(2);
   const frameNumber = (currentFrame + 1).toString().padStart(4, "0");
 
+  // Adjusted for smaller canvas (50vw x 50vh, max 800x600)
   const maskSizeValue = useTransform(
     smoothMicroscopeProgress,
     [0, 0.9, 1],
-    [38, 49.5, 500]
+    [10, 40, 80]
   );
   const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 50%)`;
 
@@ -84,7 +85,7 @@ export default function MicroscopeSequenceSection({
           height: "100vh",
           width: "100%",
           overflow: "hidden",
-          backgroundColor: "#000",
+          backgroundColor: "transparent",
         }}
       >
         {/* Canvas for microscope images */}
@@ -100,18 +101,14 @@ export default function MicroscopeSequenceSection({
           <canvas
             ref={canvasRef}
             style={{
-              width: "100vw",
-              height: "100vh",
-              maxWidth: "100vw",
-              maxHeight: "100vh",
-              minWidth: "100vw",
-              minHeight: "100vh",
-              objectFit: "cover",
-              background: "#000",
-              // borderRadius: 24, // Removed
-              // boxShadow: "0 8px 40px rgba(0,0,0,0.4)", // Removed
+              width: "50vw",
+              height: "50vh",
+              maxWidth: "800px",
+              maxHeight: "600px",
+              objectFit: "contain",
+              background: "transparent",
               opacity: isImagesLoaded ? 1 : 0,
-              ...canvasStyle, // allow override from parent
+              ...canvasStyle,
             }}
           />
         </div>

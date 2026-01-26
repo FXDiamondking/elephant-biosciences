@@ -47,7 +47,7 @@ export default function NavigationBar({
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        padding: "20px 40px",
+        padding: "20px 40px 20px 15px",
         background: transparent ? "transparent" : navBg,
         boxShadow: navShadow,
         backdropFilter: "none",
@@ -179,7 +179,7 @@ export default function NavigationBar({
             />
           </div>
         ))}
-        <button
+        {/* <button
           style={{
             padding: "12px 24px",
             background: getStartedBg,
@@ -198,7 +198,7 @@ export default function NavigationBar({
           }}
         >
           Login
-        </button>
+        </button> */}
       </div>
     </nav>
   );

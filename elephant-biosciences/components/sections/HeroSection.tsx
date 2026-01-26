@@ -62,19 +62,20 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
     // Increased the peak scale for a more dramatic entrance into the lens
     const canvasScale = useTransform(
       smoothProgress,
-      [0, 0.4, 0.7, 0.85, 0.94, 1],
+      [0, 0.4, 0.7, 0.85, 0.9, 1],
       [1, 1.2, 1.8, 3.5, 8.5, 15]
     );
 
-    // Fixed internal content scale until the microscope zoom is "full" (around 0.9)
-    // Then it bursts open and grows to its final fixed size
+    // Initial content size stays small and static until the very end "burst"
+    // Increased initial scale and mask for better title readability while scrolling down
     const contentScale = useTransform(
       smoothProgress,
-      [0, 0.9, 0.96, 1],
-      [0.25, 0.25, 1.2, 1.8]
+      [0, 0.85, 0.98, 1],
+      [0.4, 0.4, 1.0, 1.1]
     );
 
     // Using vmin to maintain a perfect circle relative to the smaller screen dimension
+<<<<<<< HEAD
     // The iris is now FIXED size relative to the screen until the zoom is complete
     // Make the mask smaller to match the canvas (40% width, 65% height)
     const maskSizeValue = useTransform(
@@ -84,11 +85,20 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
     );
     // Center the mask at the same vertical as the canvas (67.5%)
     const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 50%)`;
+=======
+    const maskSizeValue = useTransform(
+      smoothProgress,
+      [0, 0.85, 0.98, 1],
+      [14, 14, 150, 150]
+    );
+    const maskPercentage = useMotionTemplate`circle(${maskSizeValue}vmin at 50% 67.5%)`;
+
+>>>>>>> b86c64f2e58ba768eaf6af92860f6b54c8d27c7f
     // Fade out the microscope elements as we punch through
-    // Timing synced with the mask expansion to conceal the "next page" logic
+    // Timing synced with the mask expansion
     const microscopeOpacity = useTransform(
       smoothProgress,
-      [0.92, 0.985],
+      [0.85, 0.98],
       [1, 0]
     );
 
@@ -105,12 +115,12 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
     const vignetteInner = useTransform(
       smoothProgress,
       [0, 0.9, 0.96, 1],
-      [18, 18, 65, 100]
+      [40, 40, 65, 110]
     );
     const vignetteOuter = useTransform(
       smoothProgress,
       [0, 0.9, 0.96, 1],
-      [35, 35, 85, 150]
+      [70, 70, 90, 160]
     );
 
     // Slowly increase the "blackness" as we zoom in for a more cinematic feel
@@ -132,7 +142,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
     );
 
     const vignetteOpacity = useTransform(smoothProgress, [0.93, 0.98], [1, 0]);
-    const vignetteGradient = useMotionTemplate`radial-gradient(circle at center, 
+    const vignetteGradient = useMotionTemplate`radial-gradient(circle at 50% 67.5%, 
                   transparent ${vignetteInner}%, 
                   ${vignetteColor1} ${vignetteOuter}%, 
                   ${vignetteColor2} ${useTransform(
@@ -153,37 +163,65 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
         ref={sectionRef}
         className="relative"
         style={{
-          height: "800vh", // Further extended to make the scroll speed feel more natural and smooth
-          backgroundColor: "#0a0a0b", // Match the page background to prevent black flicker
+          height: "600vh", // Extended to ensure title reaches "atmost" before release
+          backgroundColor: "transparent", // Enable background video reveal
         }}
       >
         <div className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden">
-          {/* Background Microscope Body - scales up as we zoom in */}
+          {/* Background Microscope Body - now a video, scales up as we zoom in */}
           <motion.div
             className="absolute inset-0 z-0"
             style={{
-              background:
-                "url('/images/base.jpg') center center / cover no-repeat",
               scale: backgroundScale,
               filter: useMotionTemplate`blur(${backgroundBlur}px)`,
               opacity: microscopeOpacity, // Dissolves as iris opens
+              transformOrigin: "50% 67.5%",
             }}
-          />
+          >
+            <video
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover"
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                position: "absolute",
+                inset: 0,
+                zIndex: -1,
+              }}
+            >
+              <source src="/videos/lab10001-0076.mp4" type="video/mp4" />
+            </video>
+          </motion.div>
 
           {/* Full Screen Canvas background - also scales for depth */}
+<<<<<<< HEAD
           {/* <motion.div
             className="absolute inset-0 z-[1]"
+=======
+          <motion.div
+            className="absolute inset-0 z-[1] flex items-end justify-center"
+>>>>>>> b86c64f2e58ba768eaf6af92860f6b54c8d27c7f
             style={{
               scale: canvasScale,
               opacity: microscopeOpacity, // Dissolves as iris opens
+              transformOrigin: "50% 67.5%",
             }}
           >
             <canvas
               ref={canvasRef}
               style={{
-                width: "100%",
-                height: "100%",
+                width: "40%",
+                height: "65%",
                 objectFit: "cover",
+                // width: "50vw",
+                // height: "50vh",
+                // maxWidth: "800px",
+                // maxHeight: "600px",
+                // objectFit: "contain",
               }}
             />
           </motion.div> */}
@@ -231,7 +269,7 @@ const HeroSection = forwardRef<HTMLElement, HeroSectionProps>(
               opacity: contentOpacity,
               clipPath: maskPercentage,
               scale: contentScale,
-              transformOrigin: "center center",
+              transformOrigin: "50% 67.5%",
             }}
           >
             {children}

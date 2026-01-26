@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 import {
   CheckCircle,
@@ -7,44 +7,46 @@ import {
   Truck,
   Clock,
   MessageCircle,
-} from 'lucide-react'
+} from "lucide-react";
 
 const FEATURES = [
   {
     icon: CheckCircle,
-    title: '99%+ Verified Purity',
-    description: 'Every batch is subjected to HPLC and mass spectrometry analysis.',
+    title: "99%+ Verified Purity",
+    description:
+      "Every batch is subjected to HPLC and mass spectrometry analysis.",
   },
   {
     icon: Shield,
-    title: 'Third-Party Validated',
-    description: 'Independent laboratory verification provides unbiased confirmation.',
+    title: "Third-Party Validated",
+    description:
+      "Independent laboratory verification provides unbiased confirmation.",
   },
   {
     icon: FileText,
-    title: 'Complete Documentation',
-    description: 'Full Certificate of Analysis included with every shipment.',
+    title: "Complete Documentation",
+    description: "Full Certificate of Analysis included with every shipment.",
   },
   {
     icon: Truck,
-    title: 'Cryo-Shipping',
-    description: 'Temperature-controlled logistics ensures compound integrity.',
+    title: "Cryo-Shipping",
+    description: "Temperature-controlled logistics ensures compound integrity.",
   },
   {
     icon: Clock,
-    title: '24-Hour Dispatch',
-    description: 'Orders placed before 2 PM EST ship same day.',
+    title: "24-Hour Dispatch",
+    description: "Orders placed before 2 PM EST ship same day.",
   },
   {
     icon: MessageCircle,
-    title: 'Expert Support',
-    description: 'Our team provides technical consultation.',
+    title: "Expert Support",
+    description: "Our team provides technical consultation.",
   },
-]
+];
 
 export default function FeaturesSection() {
   return (
-    <section className="py-24 px-6 md:px-16 bg-black">
+    <section className="py-24 px-6 md:px-16 bg-transparent">
       {/* Header */}
       <div className="text-center mb-16">
         <span className="text-xs font-bold uppercase tracking-[0.3em] text-orange-500 mb-4 block">
@@ -54,14 +56,15 @@ export default function FeaturesSection() {
           Engineered for Excellence
         </h2>
         <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-          Every compound undergoes rigorous multi-stage verification to ensure pharmaceutical-grade quality.
+          Every compound undergoes rigorous multi-stage verification to ensure
+          pharmaceutical-grade quality.
         </p>
       </div>
 
       {/* Grid */}
       <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {FEATURES.map((feature, index) => {
-          const IconComponent = feature.icon
+          const IconComponent = feature.icon;
 
           return (
             <div
@@ -81,9 +84,9 @@ export default function FeaturesSection() {
                 {feature.description}
               </p>
             </div>
-          )
+          );
         })}
       </div>
     </section>
-  )
+  );
 }
