@@ -1,10 +1,12 @@
 "use client";
-
+import { Product } from "app/types/product";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 
-function ProductVideo({ product }: any) {
+function ProductVideo({ product }: { product: Product }) {
   const containerRef = useRef<HTMLDivElement>(null);
+
+  
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -15,12 +17,18 @@ function ProductVideo({ product }: any) {
   const y = useTransform(scrollYProgress, [0, 8], ["-50%", "55%"]);
   const scale = useTransform(scrollYProgress, [0, 1], [1, 0.75]);
 
-  const videoUrl =
-    product?.productVideo?.[0]?.url
-      ? `${process.env.NEXT_PUBLIC_API_URL}${product.productVideo[0].url}`
-      : null;
+ const rawVideo =
+  typeof product?.productVideo === "string"
+    ? product.productVideo
+    : product?.productVideo?.[0]?.url;
 
-  if (!videoUrl) return null;
+const videoUrl = rawVideo || null;
+
+
+if (!videoUrl) return null;
+
+console.log("PRODUCT VIDEO RAW:", product?.productVideo);
+console.log("VIDEO URL:", videoUrl);
 
   return (
     <>
@@ -37,8 +45,6 @@ function ProductVideo({ product }: any) {
           playsInline
           className="w-[480px] xl:w-[720px] object-contain drop-shadow-[0_20px_60px_rgba(0,0,0,0.25)]"
         />
-
-        {/* Mirrored Product Name */}
        
       </div>
     </motion.div>
